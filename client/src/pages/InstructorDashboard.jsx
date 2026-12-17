@@ -1,10 +1,23 @@
 import { useEffect, useState } from 'react';
 import { useDispatch } from 'react-redux';
-import { PlusCircle, Trash2, Upload, Users, IndianRupee, BookOpen, Video } from 'lucide-react';
+import { PlusCircle, Trash2, Upload, Users, IndianRupee, BookOpen, Video, Pencil, Image as ImageIcon, FileText, X } from 'lucide-react';
 import Layout from '../components/Layout';
 import { SpotlightCard, NumberTicker } from '../components/Brand';
-import { get, post, del } from '../api/client';
+import { get, post, put, del } from '../api/client';
 import { pushToast } from '../store/slices';
+
+function parseVideoSource(type, raw) {
+  const val = String(raw || '').trim();
+  if (type === 'gdrive') {
+    const m = val.match(/\/d\/([a-zA-Z0-9_-]+)/) || val.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+    return m ? m[1] : val;
+  }
+  if (type === 'youtube') {
+    const m = val.match(/(?:v=|youtu\.be\/|embed\/)([a-zA-Z0-9_-]{6,})/);
+    return m ? m[1] : val;
+  }
+  return val;
+}
 
 export default function InstructorDashboard() {
   const dispatch = useDispatch();
@@ -17,6 +30,11 @@ export default function InstructorDashboard() {
     videoType: 'youtube', pdfUrl: '', quizPrompt: 'What did this lesson cover?',
     quizOptionA: 'Core concepts & patterns', quizOptionB: 'Unrelated theory',
   });
+
+  const [editing, setEditing] = useState(null);
+  const [savingEdit, setSavingEdit] = useState(false);
+  const [newLesson, setNewLesson] = useState({ title: '', type: 'gdrive', source: '' });
+  const [newNote, setNewNote] = useState({ lessonIndex: 0, title: '', url: '', fileType: 'pdf' });
 
   async function load() {
     const res = await get('/api/instructor/overview');
@@ -83,6 +101,147 @@ export default function InstructorDashboard() {
     load();
   }
 
+  function startEdit(course) {
+    const mods = course.modules?.length ? structuredClone(course.modules) : [{ title: 'Core Curriculum', lessons: [] }];
+    setEditing({
+      _id: course._id,
+      title: course.title || '',
+      tagline: course.tagline || '',
+      description: course.description || '',
+      thumbnail: course.thumbnail || '',
+      price: course.price ?? 0,
+      spokenLanguage: course.spokenLanguage || 'English',
+      modules: mods,
+    });
+    setNewLesson({ title: `Lesson ${(mods[0]?.lessons?.length || 0) + 1}: `, type: 'gdrive', source: '' });
+    setNewNote({ lessonIndex: 0, title: '', url: '', fileType: 'pdf' });
+  }
+
+  async function uploadEditPoster(e) {
+    const file = e.target.files?.[0];
+    if (!file || !editing) return;
+    const fd = new FormData();
+    fd.append('file', file);
+    try {
+      const res = await post('/api/instructor/upload', fd);
+      setEditing((prev) => ({ ...prev, thumbnail: res.file.url }));
+      dispatch(pushToast({ type: 'success', message: 'Poster uploaded! Click Save Changes to apply.' }));
+    } catch (err) {
+      dispatch(pushToast({ type: 'error', message: err.message }));
+    }
+  }
+
+  async function uploadEditVideo(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const fd = new FormData();
+    fd.append('file', file);
+    try {
+      const res = await post('/api/instructor/upload', fd);
+      setNewLesson((prev) => ({ ...prev, type: 'mp4', source: res.file.url }));
+      dispatch(pushToast({ type: 'success', message: 'MP4 video uploaded!' }));
+    } catch (err) {
+      dispatch(pushToast({ type: 'error', message: err.message }));
+    }
+  }
+
+  async function uploadEditNote(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const fd = new FormData();
+    fd.append('file', file);
+    try {
+      const res = await post('/api/instructor/upload', fd);
+      const ext = file.name.split('.').pop()?.toLowerCase() || 'pdf';
+      setNewNote((prev) => ({
+        ...prev,
+        title: prev.title || file.name,
+        url: res.file.url,
+        fileType: ext,
+      }));
+      dispatch(pushToast({ type: 'success', message: `${file.name} uploaded!` }));
+    } catch (err) {
+      dispatch(pushToast({ type: 'error', message: err.message }));
+    }
+  }
+
+  function addVideoToCourse() {
+    if (!editing || !newLesson.title.trim() || !newLesson.source.trim()) {
+      dispatch(pushToast({ type: 'error', message: 'Enter both lesson title and video link/ID.' }));
+      return;
+    }
+    const cleanSource = parseVideoSource(newLesson.type, newLesson.source);
+    setEditing((prev) => {
+      const modules = structuredClone(prev.modules);
+      if (!modules[0]) modules[0] = { title: 'Core Curriculum', lessons: [] };
+      modules[0].lessons.push({
+        title: newLesson.title.trim(),
+        type: newLesson.type,
+        source: cleanSource,
+        isFreePreview: modules[0].lessons.length < 2,
+        attachments: [],
+        lessonQuiz: [],
+      });
+      return { ...prev, modules };
+    });
+    setNewLesson((prev) => ({
+      title: `Lesson ${(editing.modules?.[0]?.lessons?.length || 0) + 2}: `,
+      type: prev.type,
+      source: '',
+    }));
+    dispatch(pushToast({ type: 'success', message: 'Video added to draft. Click Save Changes to update course!' }));
+  }
+
+  function addNoteToLesson() {
+    if (!editing || !newNote.title.trim() || !newNote.url.trim()) {
+      dispatch(pushToast({ type: 'error', message: 'Provide both a note title and file/URL.' }));
+      return;
+    }
+    setEditing((prev) => {
+      const modules = structuredClone(prev.modules);
+      const lessons = modules[0]?.lessons || [];
+      if (!lessons.length) {
+        dispatch(pushToast({ type: 'error', message: 'Add at least 1 video lesson before attaching notes.' }));
+        return prev;
+      }
+      if (newNote.lessonIndex === -1) {
+        lessons.forEach((l) => {
+          l.attachments = [...(l.attachments || []), { title: newNote.title.trim(), url: newNote.url.trim(), fileType: newNote.fileType }];
+        });
+      } else {
+        const target = lessons[newNote.lessonIndex] || lessons[0];
+        target.attachments = [...(target.attachments || []), { title: newNote.title.trim(), url: newNote.url.trim(), fileType: newNote.fileType }];
+      }
+      return { ...prev, modules };
+    });
+    setNewNote((prev) => ({ ...prev, title: '', url: '' }));
+    dispatch(pushToast({ type: 'success', message: 'Note attached! Click Save Changes to save.' }));
+  }
+
+  async function saveCourseEdits(e) {
+    e.preventDefault();
+    if (!editing) return;
+    setSavingEdit(true);
+    try {
+      await put(`/api/instructor/courses/${editing._id}`, {
+        title: editing.title,
+        tagline: editing.tagline,
+        description: editing.description,
+        thumbnail: editing.thumbnail,
+        price: Number(editing.price) || 0,
+        spokenLanguage: editing.spokenLanguage,
+        modules: editing.modules,
+      });
+      dispatch(pushToast({ type: 'success', message: 'Course changes saved!' }));
+      setEditing(null);
+      load();
+    } catch (err) {
+      dispatch(pushToast({ type: 'error', message: err.message }));
+    } finally {
+      setSavingEdit(false);
+    }
+  }
+
   if (!data) return <Layout><div className="max-w-5xl mx-auto p-12 text-center text-muted">Loading Instructor Studio...</div></Layout>;
   const { stats, courses = [], enrollments = [], instructorStatus } = data;
 
@@ -131,19 +290,192 @@ export default function InstructorDashboard() {
         </div>
 
         {tab === 'courses' && (
-          <div className="grid md:grid-cols-2 gap-4">
-            {courses.map((c) => (
-              <SpotlightCard key={c._id} className="p-5 flex items-start justify-between gap-4">
-                <div>
-                  <span className="text-[11px] font-bold text-teal uppercase">{c.spokenLanguage} • {c.status}</span>
-                  <h3 className="font-display font-bold text-lg mt-0.5">{c.title}</h3>
-                  <p className="text-xs text-muted mt-1">{c.lessonCount} lessons • ₹{c.price} • {c.enrollmentCount} students</p>
+          <div className="space-y-6">
+            {editing && (
+              <SpotlightCard className="p-6 space-y-5 border-2 border-accent/40">
+                <div className="flex items-center justify-between border-b border-line pb-3">
+                  <div>
+                    <span className="text-[11px] font-bold uppercase text-accent">Edit Course</span>
+                    <h2 className="font-display font-bold text-xl">{editing.title}</h2>
+                  </div>
+                  <button type="button" onClick={() => setEditing(null)} className="p-2 rounded-lg hover:bg-sunken text-muted">
+                    <X className="w-4 h-4" />
+                  </button>
                 </div>
-                <button onClick={() => deleteCourse(c._id)} className="p-2 rounded-lg text-muted hover:text-red-500 hover:bg-red-500/10">
-                  <Trash2 className="w-4 h-4" />
-                </button>
+
+                <form onSubmit={saveCourseEdits} className="space-y-5">
+                  <div className="grid md:grid-cols-2 gap-4">
+                    <div className="space-y-3">
+                      <div>
+                        <label className="block text-xs font-bold mb-1">Course Name</label>
+                        <input required value={editing.title} onChange={(e) => setEditing({ ...editing, title: e.target.value })} className="w-full px-3.5 py-2 rounded-xl border border-line bg-bg text-sm" />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold mb-1">Short Tagline</label>
+                        <input value={editing.tagline} onChange={(e) => setEditing({ ...editing, tagline: e.target.value })} className="w-full px-3.5 py-2 rounded-xl border border-line bg-bg text-sm" />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold mb-1">Description</label>
+                        <textarea rows={2} value={editing.description} onChange={(e) => setEditing({ ...editing, description: e.target.value })} className="w-full px-3.5 py-2 rounded-xl border border-line bg-bg text-sm" />
+                      </div>
+                    </div>
+
+                    <div className="space-y-3">
+                      <label className="block text-xs font-bold">Course Poster</label>
+                      <div className="flex items-center gap-4">
+                        {editing.thumbnail ? (
+                          <img src={editing.thumbnail} alt={editing.title} className="w-36 h-20 object-cover rounded-xl border border-line bg-sunken shrink-0" />
+                        ) : (
+                          <div className="w-36 h-20 rounded-xl border border-dashed border-line flex items-center justify-center text-xs text-muted">No Poster</div>
+                        )}
+                        <div className="flex-1 space-y-2">
+                          <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-line bg-sunken/60 text-xs font-semibold cursor-pointer hover:border-accent">
+                            <ImageIcon className="w-4 h-4 text-accent" /> Upload New Poster
+                            <input type="file" accept="image/*" className="hidden" onChange={uploadEditPoster} />
+                          </label>
+                          <input
+                            value={editing.thumbnail}
+                            onChange={(e) => setEditing({ ...editing, thumbnail: e.target.value })}
+                            placeholder="Or paste poster URL (/posters/... or https://...)"
+                            className="w-full px-3 py-1.5 rounded-xl border border-line bg-bg text-xs"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Add Another Video Lesson */}
+                  <div className="p-4 rounded-xl border border-line bg-sunken/40 space-y-3">
+                    <p className="text-xs font-bold uppercase text-teal flex items-center gap-1.5"><Video className="w-4 h-4" /> Add Another Video ({editing.modules?.[0]?.lessons?.length || 0} current lessons)</p>
+                    <div className="grid sm:grid-cols-12 gap-2.5 items-center">
+                      <input
+                        value={newLesson.title}
+                        onChange={(e) => setNewLesson({ ...newLesson, title: e.target.value })}
+                        placeholder="Lesson Title (e.g. Lesson 22: Spring REST)"
+                        className="sm:col-span-4 px-3 py-2 rounded-xl border border-line bg-bg text-xs"
+                      />
+                      <select
+                        value={newLesson.type}
+                        onChange={(e) => setNewLesson({ ...newLesson, type: e.target.value })}
+                        className="sm:col-span-3 px-3 py-2 rounded-xl border border-line bg-bg text-xs font-semibold"
+                      >
+                        <option value="gdrive">Google Drive Link / ID</option>
+                        <option value="youtube">YouTube Link / ID</option>
+                        <option value="mp4">MP4 Video</option>
+                      </select>
+                      <input
+                        value={newLesson.source}
+                        onChange={(e) => setNewLesson({ ...newLesson, source: e.target.value })}
+                        placeholder="Paste Drive link, YouTube URL, or upload MP4"
+                        className="sm:col-span-3 px-3 py-2 rounded-xl border border-line bg-bg text-xs"
+                      />
+                      <div className="sm:col-span-2 flex gap-1.5">
+                        <label className="p-2 rounded-xl border border-line bg-raised cursor-pointer hover:border-accent" title="Upload MP4">
+                          <Upload className="w-4 h-4 text-accent" />
+                          <input type="file" accept="video/mp4,video/webm" className="hidden" onChange={uploadEditVideo} />
+                        </label>
+                        <button type="button" onClick={addVideoToCourse} className="flex-1 px-3 py-2 rounded-xl bg-teal text-white text-xs font-semibold">
+                          + Add Video
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Add Notes to Lesson(s) */}
+                  <div className="p-4 rounded-xl border border-line bg-sunken/40 space-y-3">
+                    <p className="text-xs font-bold uppercase text-accent flex items-center gap-1.5"><FileText className="w-4 h-4" /> Add Notes / Study Materials</p>
+                    <div className="grid sm:grid-cols-12 gap-2.5 items-center">
+                      <select
+                        value={newNote.lessonIndex}
+                        onChange={(e) => setNewNote({ ...newNote, lessonIndex: Number(e.target.value) })}
+                        className="sm:col-span-3 px-3 py-2 rounded-xl border border-line bg-bg text-xs"
+                      >
+                        <option value={-1}>Attach to ALL Lessons</option>
+                        {(editing.modules?.[0]?.lessons || []).map((l, idx) => (
+                          <option key={idx} value={idx}>{l.title}</option>
+                        ))}
+                      </select>
+                      <input
+                        value={newNote.title}
+                        onChange={(e) => setNewNote({ ...newNote, title: e.target.value })}
+                        placeholder="Note Title (e.g. Day 10 Notes PDF)"
+                        className="sm:col-span-3 px-3 py-2 rounded-xl border border-line bg-bg text-xs"
+                      />
+                      <input
+                        value={newNote.url}
+                        onChange={(e) => setNewNote({ ...newNote, url: e.target.value })}
+                        placeholder="Paste Google Drive Note URL or upload file"
+                        className="sm:col-span-4 px-3 py-2 rounded-xl border border-line bg-bg text-xs"
+                      />
+                      <div className="sm:col-span-2 flex gap-1.5">
+                        <label className="p-2 rounded-xl border border-line bg-raised cursor-pointer hover:border-accent" title="Upload PDF or TXT note">
+                          <Upload className="w-4 h-4 text-accent" />
+                          <input type="file" accept=".pdf,.txt,.md" className="hidden" onChange={uploadEditNote} />
+                        </label>
+                        <button type="button" onClick={addNoteToLesson} className="flex-1 px-3 py-2 rounded-xl bg-accent text-white text-xs font-semibold">
+                          + Add Note
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Lesson List Preview */}
+                  <div className="max-h-48 overflow-y-auto space-y-1.5 pr-1">
+                    {(editing.modules?.[0]?.lessons || []).map((l, idx) => (
+                      <div key={idx} className="flex items-center justify-between px-3 py-2 rounded-xl border border-line bg-bg text-xs">
+                        <span className="truncate font-medium">
+                          {l.title} <span className="text-muted">({l.type} • {l.attachments?.length || 0} notes)</span>
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const modules = structuredClone(editing.modules);
+                            modules[0].lessons.splice(idx, 1);
+                            setEditing({ ...editing, modules });
+                          }}
+                          className="text-muted hover:text-red-500 ml-2 shrink-0"
+                          title="Remove lesson"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="flex justify-end gap-2 pt-2 border-t border-line">
+                    <button type="button" onClick={() => setEditing(null)} className="px-4 py-2 rounded-xl border border-line text-xs font-semibold">Cancel</button>
+                    <button type="submit" disabled={savingEdit} className="px-6 py-2 rounded-xl bg-accent text-white text-xs font-semibold">
+                      {savingEdit ? 'Saving...' : 'Save Changes'}
+                    </button>
+                  </div>
+                </form>
               </SpotlightCard>
-            ))}
+            )}
+
+            <div className="grid md:grid-cols-2 gap-4">
+              {courses.map((c) => (
+                <SpotlightCard key={c._id} className="p-5 flex items-start justify-between gap-4">
+                  <div className="flex items-start gap-3 min-w-0">
+                    {c.thumbnail && (
+                      <img src={c.thumbnail} alt={c.title} className="w-20 h-12 object-cover rounded-lg border border-line shrink-0" />
+                    )}
+                    <div className="min-w-0">
+                      <span className="text-[11px] font-bold text-teal uppercase">{c.spokenLanguage} • {c.status}</span>
+                      <h3 className="font-display font-bold text-lg mt-0.5 truncate">{c.title}</h3>
+                      <p className="text-xs text-muted mt-1">{c.lessonCount} lessons • ₹{c.price} • {c.enrollmentCount} students</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button type="button" onClick={() => startEdit(c)} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-line text-xs font-semibold hover:border-accent hover:text-accent">
+                      <Pencil className="w-3.5 h-3.5" /> Edit
+                    </button>
+                    <button type="button" onClick={() => deleteCourse(c._id)} className="p-2 rounded-lg text-muted hover:text-red-500 hover:bg-red-500/10" title="Archive course">
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                </SpotlightCard>
+              ))}
+            </div>
           </div>
         )}
 

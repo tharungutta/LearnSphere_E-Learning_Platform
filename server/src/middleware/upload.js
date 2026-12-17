@@ -12,7 +12,7 @@ fs.mkdirSync(path.join(PRIVATE_UPLOAD_DIR, 'certs'), { recursive: true });
 
 const PUBLIC_MIMES = new Set([
   'image/jpeg', 'image/png', 'image/webp', 'image/gif',
-  'application/pdf', 'video/mp4', 'video/webm',
+  'application/pdf', 'text/plain', 'text/markdown', 'video/mp4', 'video/webm',
 ]);
 
 const PRIVATE_DOC_MIMES = new Set([
