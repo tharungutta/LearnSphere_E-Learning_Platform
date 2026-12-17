@@ -6,6 +6,6 @@ export function errorHandler(err, _req, res, _next) {
   let message = err.message;
   if (err.code === 11000) { status = 409; message = 'That value is already in use.'; }
   if (err.name === 'CastError') { status = 400; message = 'Invalid identifier.'; }
-  if (status >= 500) { console.error(err); if (env.isProd) message = 'Something went wrong on our side.'; }
+  if (status >= 500) { console.error(err); if (env.isProd && !err.expose) message = 'Something went wrong on our side.'; }
   res.status(status).json({ success: false, message, details: err.details });
 }

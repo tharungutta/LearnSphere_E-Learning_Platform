@@ -17,24 +17,12 @@ function checkQuota(userId) {
   dailyUsage.set(key, count + 1);
 }
 
-export async function generateAiText({ userId, systemPrompt, messages, temperature = 0.4 }) {
-  if (!isAiConfigured()) {
-    throw new AppError(
-      503,
-      'AI Tutor is not configured yet. Add GEMINI_API_KEY in server/.env to enable live AI responses.'
-    );
-  }
-  checkQuota(userId);
+const FALLBACK_MODELS = ['gemini-3.5-flash-lite', 'gemini-2.5-flash-lite', 'gemini-2.0-flash', 'gemini-2.5-flash'];
 
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(env.aiModel)}:generateContent?key=${encodeURIComponent(env.geminiApiKey)}`;
-  const contents = messages.map((m) => ({
-    role: m.role === 'assistant' ? 'model' : 'user',
-    parts: [{ text: String(m.content || '').slice(0, 12000) }],
-  }));
-
+async function callGeminiModel({ model, systemPrompt, contents, temperature }) {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(env.geminiApiKey)}`;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), env.aiTimeoutMs);
-
   try {
     const res = await fetch(url, {
       method: 'POST',
@@ -46,19 +34,61 @@ export async function generateAiText({ userId, systemPrompt, messages, temperatu
         generationConfig: { temperature, maxOutputTokens: 2048 },
       }),
     });
-
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      throw new AppError(502, data.error?.message || 'AI provider returned an error.');
-    }
-    const text = data.candidates?.[0]?.content?.parts?.map((p) => p.text).join('') || '';
-    const tokenUsage = data.usageMetadata?.totalTokenCount || 0;
-    return { text, tokenUsage, provider: env.aiProvider };
-  } catch (err) {
-    if (err.name === 'AbortError') throw new AppError(504, 'AI request timed out. Please try again.');
-    throw err;
+    return { res, data };
   } finally {
     clearTimeout(timer);
+  }
+}
+
+export async function generateAiText({ userId, systemPrompt, messages, temperature = 0.4 }) {
+  if (!isAiConfigured()) {
+    throw new AppError(
+      503,
+      'AI Tutor is not configured yet. Add GEMINI_API_KEY in server/.env to enable live AI responses.',
+      undefined,
+      true
+    );
+  }
+  checkQuota(userId);
+
+  const contents = messages.map((m) => ({
+    role: m.role === 'assistant' ? 'model' : 'user',
+    parts: [{ text: String(m.content || '').slice(0, 12000) }],
+  }));
+
+  const modelsToTry = Array.from(new Set([env.aiModel, ...FALLBACK_MODELS].filter(Boolean)));
+  let lastErrorMsg = 'AI provider returned an error.';
+  let lastStatus = 502;
+
+  try {
+    for (let i = 0; i < modelsToTry.length; i++) {
+      const model = modelsToTry[i];
+      const { res, data } = await callGeminiModel({ model, systemPrompt, contents, temperature });
+      if (res.ok) {
+        const text = data.candidates?.[0]?.content?.parts?.map((p) => p.text).join('') || '';
+        const tokenUsage = data.usageMetadata?.totalTokenCount || 0;
+        return { text, tokenUsage, provider: env.aiProvider };
+      }
+
+      lastErrorMsg = data.error?.message || `AI provider error (${res.status}).`;
+      const isModelIssue = res.status === 404 || /model|not found|no longer available|not supported/i.test(lastErrorMsg);
+      if (isModelIssue && i < modelsToTry.length - 1) {
+        continue;
+      }
+      if (res.status === 429) {
+        throw new AppError(429, 'AI provider rate limit reached. Please wait a moment and try again.', undefined, true);
+      }
+      if (res.status === 400 || res.status === 401 || res.status === 403) {
+        lastStatus = 502;
+        lastErrorMsg = `AI service configuration error: ${lastErrorMsg}`;
+      }
+      break;
+    }
+    throw new AppError(lastStatus, lastErrorMsg, undefined, true);
+  } catch (err) {
+    if (err.name === 'AbortError') throw new AppError(504, 'AI request timed out. Please try again.', undefined, true);
+    throw err;
   }
 }
 
