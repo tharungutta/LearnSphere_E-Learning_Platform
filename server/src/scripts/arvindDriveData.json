@@ -1,0 +1,299 @@
+{
+  "fetchedAt": "2026-12-15T06:11:17.903Z",
+  "recCoreJava": [
+    {
+      "id": "1adI40vOXPxGrKh86Ce38IhAz9YkJBNPr",
+      "title": "Core Java Training Session | CDG-HYD-JFS-059 | Arvind Kumar - 2026/10/23 14:08 IST – Recording"
+    },
+    {
+      "id": "1JOEeVvcPHdZoi_Gk7nHrzd9jF7xsiSIj",
+      "title": "Core Java Training Session | CDG-HYD-JFS-059 | Arvind Kumar - 2026/10/24 13:58 IST – Recording"
+    },
+    {
+      "id": "1Rx4882-KjkiKbZHkq-TYpqyGgcIXer1v",
+      "title": "Core Java Training Session | CDG-HYD-JFS-059 | Arvind Kumar - 2026/10/26 14:05 IST – Recording"
+    },
+    {
+      "id": "1hyyr7J-9T34DBpKeIaN8chd-EDpyb6TR",
+      "title": "Core Java Training Session | CDG-HYD-JFS-059 | Arvind Kumar - 2026/10/29 14:03 IST – Recording"
+    },
+    {
+      "id": "1Rf4m8MkR3hSxme0jIp-3_5CUvMNjq0pq",
+      "title": "Core Java Training Session | CDG-HYD-JFS-059 | Arvind Kumar - 2026/10/30 13:59 IST – Recording"
+    },
+    {
+      "id": "1uQH9pjFlhN4iv-La8LHaYOrBdhZkTRKa",
+      "title": "Core Java Training Session | CDG-HYD-JFS-059 | Arvind Kumar - 2026/10/31 14:04 IST – Recording"
+    },
+    {
+      "id": "1vTRcZpIBEErexbkkCUjvQH30DfS9wDpO",
+      "title": "Core Java Training Session | CDG-HYD-JFS-059 | Arvind Kumar - 2026/11/03 14:41 IST – Recording"
+    },
+    {
+      "id": "1BevE6cAhalvJIi1Dy2Dk3YfTU4_PWCQ9",
+      "title": "Core Java Training Session | CDG-HYD-JFS-059 | Arvind Kumar - 2026/11/04 14:02 IST – Recording"
+    },
+    {
+      "id": "1CGPse1w4gzCJ-lG7CE53xVtwAKXZZLqx",
+      "title": "Core Java Training Session | CDG-HYD-JFS-059 | Arvind Kumar - 2026/11/05 14:12 IST – Recording"
+    },
+    {
+      "id": "1gCwHryGG0ZluyIoq2xwxKhyyiVMqflZK",
+      "title": "Core Java Training Session | CDG-HYD-JFS-059 | Arvind Kumar - 2026/11/06 14:05 IST – Recording"
+    },
+    {
+      "id": "1-5nJBOMKMJBNYQwjV_Nq5R0ST6h2yr32",
+      "title": "Core Java Training Session | CDG-HYD-JFS-059 | Arvind Kumar - 2026/11/10 16:02 IST – Recording - Part 1"
+    },
+    {
+      "id": "1XrXlFIFeuHTuEV9dwsLrtwS04xddnbM5",
+      "title": "Core Java Training Session | CDG-HYD-JFS-059 | Arvind Kumar - 2026/11/10 16:02 IST – Recording - Part 2"
+    },
+    {
+      "id": "1JKwCQ1YDjnaDV02fvUngf7tLcjpUPtBK",
+      "title": "Core Java Training Session | CDG-HYD-JFS-059 | Arvind Kumar - 2026/11/11 16:05 IST – Recording"
+    },
+    {
+      "id": "1adO5wY7KNZltP2OelC6r1V_Gb6KJXxsd",
+      "title": "Core Java Training Session | CDG-HYD-JFS-059 | Arvind Kumar - 2026/11/13 16:02 IST – Recording"
+    },
+    {
+      "id": "1t1Q1SihKqFfIdL68CAuP3ULCIu_sxXXI",
+      "title": "Core Java Training Session | CDG-HYD-JFS-059 | Arvind Kumar - 2026/11/14 16:04 IST – Recording"
+    }
+  ],
+  "recSQL": [
+    {
+      "id": "15LlEnXZv6i_y7dEIpKIQNu4rdKA1HzL5",
+      "title": "SQL Training Session | CDG-HYD-JFS-059 | Arvind Kumar - 2026/11/17 13:59 IST – Recording"
+    },
+    {
+      "id": "1z7WBYWm8Uu4jeRaQYFcWz9lAeVO7KRNi",
+      "title": "SQL Training Session | CDG-HYD-JFS-059 | Arvind Kumar - 2026/11/18 13:58 IST – Recording"
+    },
+    {
+      "id": "1rMft6_rcWU-AcNLqDAMdBL0WpdjTSpfB",
+      "title": "SQL Training Session | CDG-HYD-JFS-059 | Arvind Kumar - 2026/11/19 14:13 IST – Recording"
+    },
+    {
+      "id": "1fotqjO4RmQLWd0svJTVSZNNzByVbHCxU",
+      "title": "SQL Training Session | CDG-HYD-JFS-059 | Arvind Kumar - 2026/11/20 13:59 IST – Recording"
+    },
+    {
+      "id": "1cgXEcUAyTYLYbuGMf9kD3e-P2D_2wnLV",
+      "title": "SQL Training Session | CDG-HYD-JFS-059 | Arvind Kumar - 2026/11/23 13:58 IST – Recording"
+    },
+    {
+      "id": "1dTECNcGvXvYXLdx52UCCbrKDjvmBM-iV",
+      "title": "SQL Training Session | CDG-HYD-JFS-059 | Arvind Kumar - 2026/11/24 14:04 IST – Recording"
+    },
+    {
+      "id": "1KRzw6Nl_d6-QaEd02Lez3jDS2Zki1PeH",
+      "title": "SQL Training Session | CDG-HYD-JFS-059 | Arvind Kumar - 2026/11/25 14:02 IST – Recording"
+    },
+    {
+      "id": "1AhtjQZ4FECkOGkVBXAUGObz47EHcv0bE",
+      "title": "SQL Training Session | CDG-HYD-JFS-059 | Arvind Kumar - 2026/11/26 14:06 IST – Recording"
+    },
+    {
+      "id": "1pB9TCLxJmClBGAHqnuUypWE1_iJJ64YC",
+      "title": "SQL Training Session | CDG-HYD-JFS-059 | Arvind Kumar - 2026/11/27 14:04 IST – Recording"
+    },
+    {
+      "id": "17lS5kNe0I-fTILbabQQ-2DS7evDZ8IAM",
+      "title": "SQL Training Session | CDG-HYD-JFS-059 | Arvind Kumar - 2026/11/28 14:18 IST – Recording"
+    },
+    {
+      "id": "1YGxyemFsA0VL-1aYnsZvDQy2eX9hssqV",
+      "title": "SQL Training Session | CDG-HYD-JFS-059 | Arvind Kumar - 2026/11/30 14:00 IST – Recording"
+    },
+    {
+      "id": "15H4kN_qV8-LLVUEBkKb6KIcQ6prCd5ia",
+      "title": "SQL Training Session | CDG-HYD-JFS-059 | Arvind Kumar - 2026/12/01 14:00 IST – Recording"
+    },
+    {
+      "id": "1YRrzB94YaB16q2tExN87pgtlmXxOLX3H",
+      "title": "SQL Training Session | CDG-HYD-JFS-059 | Arvind Kumar - 2026/12/02 14:00 IST – Recording"
+    }
+  ],
+  "recAdvJava": [
+    {
+      "id": "1O8UshU42U6Y3ns5gnqBcERPwkGN4gVBy",
+      "title": "Advanced Java Training Session | CDG-HYD-JFS-059 | Arvind Kumar - 2026/12/14 14:00 IST – Recording"
+    }
+  ],
+  "notesSQL": [
+    {
+      "id": "1T0ua8DIs6-ECMzy2OSAcYfboiILiDBnX",
+      "title": "1- Database-Introduction.txt",
+      "localUrl": "/uploads/arvind/note-1--Database-Introduction.txt",
+      "preview": "=====\r\nINTRODUCTION TO DATABASE\r\n=====\r\nWhat is DBMS?\r\n\t- A Database Management System acts as a digital filing cabinet. \r\n\t- It provides software tools to store, update, and search data, but handles information as independent files. \r\n\t- Because it lacks structural rules linking these files, the application logic must manually handle how data fits together. This makes it lightweight but inefficient for large enterprise business frameworks.\r\n\t- Examples: XML, Windows Registry, File Systems, etc.\r\n\r\nWhat is RDBMS?\r\n\t- is a database management system (DBMS) based on the relational model introduced by E.F. Codd. \r\n\t- It breaks data down into clear entities (tables) where rows denote unique records and columns define attributes. \r\n\t- Its strength lies in using Constraints and Keys to guarantee that data across multiple tables remains synchronized and accurate (referential integrity).\r\n\t- Examples: MySQL, PostgreSQL, Oracle, SQL Server, etc.\r\n\r\nWhen to use which?\r\n\t- Choose a basic DBMS for standalone applications, small configuration setups, or processing simple hierarchical lists where infrastructure overhead must remain minimal.\r\n\t- Choose an RDBMS for enterprise software, e-commerce"
+    },
+    {
+      "id": "1wZtf32onVu3hGwK6oHYhjEgZjk_hViok",
+      "title": "2-Database-Types.txt",
+      "localUrl": "/uploads/arvind/note-2-Database-Types.txt",
+      "preview": "=====\r\nTYPES OF DATABASES\r\n=====\r\n1. Relational Databases (RDBMS)\r\n\tHow it works: Data is stored in tables with rows and columns. Tables are linked together (related) using primary and foreign keys. They use Structured Query Language (SQL) and strictly adhere to ACID properties for reliable, error-free transactions.\r\n\tBest used for: Highly structured data requiring strong consistency, such as CRM platforms, inventory management, and financial systems.\r\n\tPopular systems: MySQL, PostgreSQL, and Oracle Database.\r\n\r\n2. NoSQL Databases\r\n\tHow it works: Designed to handle unstructured or semi-structured data without relying on traditional tables. Instead, they scale horizontally and use more flexible formats. They are typically broken into four sub-types:\r\n\t\t- Document Stores: Store data in JSON-like documents (e.g., MongoDB).\r\n\t\t- Key-Value Stores: Simple, ultra-fast databases that store data as pairs of keys and values (e.g., Redis).\r\n\t\t- Wide-Column Stores: Organize data in flexible columns rather than rows (e.g., Apache Cassandra).\r\n\t\t- Graph Databases: Map relationships between entities (like a social network), rather than the entities themselves (e.g., Neo4j).\r\n\tBest used for: Big d"
+    },
+    {
+      "id": "1ce2M7z-1vOjiqRBjxp5tTOGD1EFzleQs",
+      "title": "3-SQL-Introduction.txt",
+      "localUrl": "/uploads/arvind/note-3-SQL-Introduction.txt",
+      "preview": "=====\r\nINTRODUCTION TO SQL\r\n=====\r\n- Structured Query Language (SQL) is a domain-specific language used to manage data, especially in a relational database management system (RDBMS). It is particularly useful in handling structured data, i.e., data incorporating relations among entities.\r\n\r\n- SQL was initially developed at IBM by Donald D. Chamberlin and Raymond F. Boyce after learning about the relational model from Edgar F. Codd in the early 1970s. \r\n\r\n- Initially called SEQUEL (Structured English Query Language), was designed to manipulate and retrieve data stored in IBM's original quasirelational database management system, System R, which a group at IBM San Jose Research Laboratory had developed during the 1970s.\r\n\r\n- After testing SQL at customer test sites to determine the usefulness and practicality of the system, IBM began developing commercial products based on their System R prototype, including System/38, SQL/DS, and IBM Db2, which were commercially available in 1979, 1981, and 1983, respectively.[17] IBM's endorsement caused the industry to move to SQL from alternatives.\r\n\r\n- In the late 1970s, Relational Software, Inc. (now Oracle Corporation) saw the potential of the"
+    },
+    {
+      "id": "1z90nXQ0K9NmIIocdqwQ3c_fHQL_uiq41",
+      "title": "4-Commands.txt",
+      "localUrl": "/uploads/arvind/note-4-Commands.txt",
+      "preview": "=====\r\nCOMMANDS\r\n=====\r\nA. DDL (Data Definition Language)\r\nPurpose: Used to define database and table structure.\r\nCommands: CREATE, ALTER, DROP, TRUNCATE, & RENAME\r\n\r\nB. DML (Data Manipulation Language)\r\nPurpose: Used to manipulate data.\r\nCommands: INSERT, UPDATE & DELETE\r\n\r\nC. DQL (Data Query Language)\r\nPurpose: Used to retrieve data.\r\nCommand: SELECT\r\n\r\nD. DCL (Data Control Language)\r\nPurpose: Used for permissions.\r\nCommands: GRANT & REVOKE\r\n\r\nE. TCL (Transaction Control Language)\r\nPurpose: Used for transaction management.\r\nCommands: COMMIT, ROLLBACK, AND SAVEPOINT"
+    },
+    {
+      "id": "1hMfuRm5f50dCziif6pIrVWa3sXpW5qs5",
+      "title": "5-Syntax.txt",
+      "localUrl": "/uploads/arvind/note-5-Syntax.txt",
+      "preview": "=====\r\nSYNTAX\r\n=====\r\nThe SQL language is subdivided into several language elements:\r\n\t- Clauses\r\n\t\t- which are constituent components of statements and queries. (In some cases, these are optional.)\r\n\t- Expressions\r\n\t\t- which can produce either scalar values, or tables consisting of columns and rows of data\r\n\t- Predicates\r\n\t\t-which specify conditions that can be evaluated to SQL three-valued logic (3VL) (true/false/unknown) or Boolean truth values and are used to limit the effects of statements and queries, or to change program flow.\r\n\t- Queries\r\n\t\t- which retrieve the data based on specific criteria. This is an important element of SQL.\r\n\t- Statements\r\n\t\t- which may have a persistent effect on schemata and data, or may control transactions, program flow, connections, sessions, or diagnostics. \r\n\t\t- SQL statements also include the semicolon (\";\") statement terminator. Though not required on every platform, it is defined as a standard part of the SQL grammar."
+    },
+    {
+      "id": "10HQYi4fl5bV-h79_C2qFa3srcsY2-PtK",
+      "title": "6-Data-Types.txt",
+      "localUrl": "/uploads/arvind/note-6-Data-Types.txt",
+      "preview": "=====\r\nDATATYPES\r\n=====\r\n- The data type of a column defines what value the column can hold: integer, character, money, date and time, binary, and so on.\r\n\r\n- Each column in a database table is required to have a name and a data type.\r\n\r\n- The data type is a guideline for SQL to understand what type of data is expected inside of each column, and it also identifies how SQL will interact with the stored data.\r\n\r\n- MySQL Data Types:\r\n\t- Numeric Data Types:\r\n\t\tMySQL supports both exact value numbers (integers and fixed-point) and approximate value numbers (floating-point).\r\n\t\tData Type\t\t\tStorage/Size\t\tDescription & Ranges\r\n\t\tTINYINT\t\t\t\t1 byte\t\t\t\tRange from -128 to 127 (0 to 255 if UNSIGNED).\r\n\t\tSMALLINT\t\t\t2 bytes\t\t\t\tRange from -32,768 to 32,767 (0 to 65,535 if UNSIGNED).\r\n\t\tMEDIUMINT\t\t\t3 bytes\t\t\t\tRange from -8,388,608 to 8,388,607 (0 to 16,777,215 if UNSIGNED).\r\n\t\tINT / INTEGER\t\t4 bytes\t\t\t\tRange from -2.14B to 2.14B (0 to 4.29B if UNSIGNED).\r\n\t\tBIGINT\t\t\t\t8 bytes\t\t\t\tExtremely large integers.\r\n\t\tDECIMAL / NUMERIC\tVariable\t\t\tFixed-point exact values. Ideal for financial records.\r\n\t\tFLOAT\t\t\t\t4 bytes\t\t\t\tFloating-point approximate values.\r\n\t\tDOUBLE\t\t\t\t8 bytes\t\t\t\tDouble-precision approximate "
+    },
+    {
+      "id": "1GNGUt54LQn89XSzTbmxWL4bJqDxvSx26",
+      "title": "7-Constraints.txt",
+      "localUrl": "/uploads/arvind/note-7-Constraints.txt",
+      "preview": "=====\r\nCONSTRAINTS\r\n=====\r\n- Constraints are rules applied to database columns or tables to enforce data accuracy, integrity, and reliability. \r\n\r\n- If any insert, update, or delete operation violates a constraint, the database immediately aborts the action.\r\n\r\n- List of Constraints:\r\n\t1. NOT NULL\r\n\t\t- Prevents empty values in a column.\t\r\n\t\t- Every row must contain a valid value for this column.\r\n\t2. UNIQUE\t\t\t\r\n\t\t- Ensures all values in a column are distinct.\t\r\n\t\t- Prevents duplicates.\r\n\t3. PRIMARY KEY\t\t\r\n\t\t- Uniquely identifies each row in a table.\r\n\t\t- Used by child table to link record in the parent table.\r\n\t\t- Combines NOT NULL and UNIQUE.\r\n\t\t- Limited to one per table.\r\n\t\t- Can be one column or multiple columns.\r\n\t4. FOREIGN KEY\t\t\r\n\t\t- Links a child table with the parent table.\t\r\n\t\t- Ensures values match a PRIMARY KEY in a parent table, preventing orphaned records.\r\n\t\t- Can be one column or multiple columns.\r\n\t5. CHECK\r\n\t\t- Validates data against a specific condition.\t\r\n\t\t- Rejects values that evaluate to FALSE\r\n\t6. DEFAULT\t\r\n\t\t- Assigns a fallback value automatically.\t\r\n\t\t- Triggers when no value is provided during an INSERT.\r\n\r\n- Constraints can be specified in two ways:\r\n\t1"
+    },
+    {
+      "id": "1SZbsTPqqY5Qoh4AwoBwvimGpLTOs266e",
+      "title": "8-Joins.txt",
+      "localUrl": "/uploads/arvind/note-8-Joins.txt",
+      "preview": "=====\r\nJOINS\r\n=====\r\n- A join is used to combine rows from two or more tables, based on a related column between them.\r\n\r\n- Types of joins:\r\n\t- INNER JOIN / JOIN\r\n\t\t- It returns only rows that have matching values in both tables.\r\n\t\t- You can use just JOIN instead of INNER JOIN, as INNER is the default join type.\r\n\t- LEFT / LEFT OUTER JOIN: \r\n\t\t- It returns all rows from the left table, and only the matched rows from the right table.\r\n\t\t- If there is no match in the right table, the result for the columns from the right table will be NULL.\r\n\t\t- The LEFT JOIN and LEFT OUTER JOIN keywords are equal.\r\n\t- RIGHT / RIGHT OUTER JOIN: \r\n\t\t- It returns all rows from the right table, and only the matched rows from the left table (table).\r\n\t\t- If there is no match in the left table, the result for the columns from the left table will be NULL.\r\n\t\t- The RIGHT JOIN and RIGHT OUTER JOIN keywords are equal.\r\n\t- FULL / OUTER JOIN:\r\n\t\t- It returns all rows when there is a match in either the left or right table.\r\n\t\t- If a row in the left table has no match in the right table, the result set includes the left row's data and NULL values for all columns of the right table.\r\n\t\t- If a row in the right ta"
+    }
+  ],
+  "exSQL": [
+    {
+      "id": "1RNjRV2nhkTyyr91MNla_KVKdOUBSN36H",
+      "title": "day-1.sql",
+      "localUrl": "/uploads/arvind/sql-day-1.sql",
+      "preview": "-- DDL SQL STATEMENT TO CREATE A DATABASE\nCREATE DATABASE cdg_hyd_jfs_059;\n\n-- SWITCH TO / GET INSIDE A PARTICULAR DATABASE\nUSE cdg_hyd_jfs_059;\n\n-- DDL SQL STATEMENT TO CREATE A TABLE\nCREATE TABLE customers (\n    customer_id INT,\n    first_name VARCHAR(50),\n    last_name VARCHAR(50)\n);"
+    },
+    {
+      "id": "1RLbZwkeTDmMkwCl9fwoHPof-0sNRDpyE",
+      "title": "day-2.sql",
+      "localUrl": "/uploads/arvind/sql-day-2.sql",
+      "preview": "USE cdg_hyd_jfs_059;\n\nSHOW DATABASES;\n\nSHOW TABLES;\n\nDESCRIBE customers;\n\nSHOW CREATE TABLE customers;\n\nINSERT INTO \n\tcustomers(customer_id, first_name, last_name) \nVALUES\n\t(101, 'Neha', 'Gupta');\n\nINSERT INTO \n\tcustomers(first_name, customer_id, last_name) \nVALUES\n\t('Akash', 102, 'Sharma');\n\nINSERT INTO \n\tcustomers(first_name, last_name) \nVALUES\n\t('Bharat', 'Sharma');\n\nINSERT INTO \n\tcustomers \nVALUES\n\t(104, 'Gaurav', 'Kapoor');\n\nINSERT INTO \n\tcustomers \nVALUES\n\t('Gaurav', 105, 'Kapoor');\n\nINSERT INTO \n\tcustomers(customer_id, first_name, last_name) \nVALUES\n\t(106, 'Akshat', 'Kumar'), \n    (107, 'Vani', 'Kapoor'), \n    (108, 'Chetan', 'Sharma');\n    \nUPDATE customers \nSET \n    last_name = 'Verma';\n    \nUPDATE customers \nSET \n    last_name = 'Sharma'\nWHERE\n    customer_id = 111;\n    \nUPDATE customers \nSET \n    last_name = 'Sharma'\nWHERE\n    first_name = 'Vani';\n    \nUPDATE customers \nSET \n    customer_id = 104,\n    last_name = 'Gupta'\nWHERE\n    first_name = 'Bharat';\n    \nDELETE FROM customers;\n\nDELETE FROM customers \nWHERE\n    customer_id = 107;\n\nSELECT \n    customer_id, \n    first_name, \n    last_name\nFROM\n    customers;"
+    },
+    {
+      "id": "1-jeJBzvh90tGRTBhpvFA9K-OIdimAqHz",
+      "title": "day-3.sql",
+      "localUrl": "/uploads/arvind/sql-day-3.sql",
+      "preview": "USE cdg_hyd_jfs_059;\n\nDROP DATABASE cdg_hyd_jfs_059;\n\nDROP TABLE products;\n\nCREATE TABLE products (\n    product_id INT,\n    name VARCHAR(100),\n    price DECIMAL\n);\n\nCREATE TABLE products (\n    product_id INT,\n    name VARCHAR(100),\n    price DECIMAL(6, 2)\n);\n\nDROP TABLE products;\n\nINSERT INTO \n\tproducts(product_id, name, price) \nVALUES \n\t(101, 'Maggi Vegetable Noodles', 15);\n\nINSERT INTO \n\tproducts(product_id, name, price) \nVALUES \n\t(102, 'Maggi Atta Noodles', 25.50);\n    \nINSERT INTO \n\tproducts(product_id, name, price) \nVALUES \n\t(103, 'Maggi Chicken Noodles', 9999.99);\n    \nINSERT INTO \n\tproducts(product_id, name, price) \nVALUES \n\t(104, 'Kissan Apple Juice', 9999.999);\n    \nINSERT INTO \n\tproducts(product_id, name, price) \nVALUES \n\t(105, 'Kissan Orange Juice', 99999.99);\n    \n\nSELECT \n    product_id, name, price\nFROM\n    products;\n    \n\nCREATE TABLE bookings (\n    booking_id INT,\n    train_no INT,\n    train_name VARCHAR(50),\n    date_of_journey DATE,\n    departure_time TIME,\n    booking_date_time DATETIME\n);\n\nINSERT INTO \n\tbookings(booking_id, train_no, train_name, date_of_journey, departure_time, booking_date_time)\nVALUES\n\t(101, 20703, 'YPR Vande Bharat', '2026-11-20', '05:45', '2"
+    },
+    {
+      "id": "1JcdsPBwGMcjJkPTw3KUiBYlh-SKxEeIJ",
+      "title": "day-4.sql",
+      "localUrl": "/uploads/arvind/sql-day-4.sql",
+      "preview": "USE cdg_hyd_jfs_059;\n\nDROP TABLE customers;\n\nCREATE TABLE customers (\n    customer_id INT,\n    first_name VARCHAR(50),\n    last_name VARCHAR(50),\n    gender CHAR(1),\n    date_of_birth DATE,\n    email_address VARCHAR(200),\n    mobile_number CHAR(10)\n);\n\nCREATE TABLE customers (\n    customer_id INT UNIQUE NOT NULL,\n    first_name VARCHAR(50) NOT NULL,\n    last_name VARCHAR(50),\n    gender CHAR(1) NOT NULL CHECK (gender IN ('M' , 'F')),\n    date_of_birth DATE,\n    email_address VARCHAR(200) UNIQUE,\n    mobile_number CHAR(10) UNIQUE NOT NULL CHECK (CHAR_LENGTH(mobile_number) = 10)\n);\n\n-- RECORD 1\nINSERT INTO\n\tcustomers (customer_id, first_name, last_name, gender, date_of_birth, email_address, mobile_number)\nVALUES\n\t(101, 'Neha', 'Gupta', 'F', '1990-12-31', 'nehagupta@gmail.com', '9988998899');\n\n-- RECORD 2    \nINSERT INTO\n\tcustomers (customer_id, first_name, last_name, gender, date_of_birth, email_address, mobile_number)\nVALUES\n\t(102, 'Ankit', 'Verma', 'M', '1990-12-31', 'ankitverma@gmail.com', '8899889988');\n    \n-- RECORD 3\nINSERT INTO\n\tcustomers (customer_id, first_name, last_name, gender, date_of_birth, email_address, mobile_number)\nVALUES\n\t(102, 'Varsha', 'Gupta', 'F', '1990-12-31"
+    },
+    {
+      "id": "1sw_hIMFLC8Hwf6VSso5QPgsHjgUyvEjb",
+      "title": "day-5.sql",
+      "localUrl": "/uploads/arvind/sql-day-5.sql",
+      "preview": "USE cdg_hyd_jfs_059;\n\nDROP TABLE employees;\nDROP TABLE departments;\n\n-- CHILD TABLE\nCREATE TABLE employees (\n    employee_id INT UNIQUE NOT NULL,\n    first_name VARCHAR(50),\n    last_name VARCHAR(50),\n    department_assigned INT,\n    FOREIGN KEY(department_assigned) REFERENCES departments (department_id)\n);\n\n-- PARENT TABLE\nCREATE TABLE departments (\n    department_id INT PRIMARY KEY,\n    name VARCHAR(50) UNIQUE NOT NULL\n);\n\nINSERT INTO \n\tdepartments(department_id, name)\nVALUES\n\t(201, 'HR'),\n    (202, 'Admin'),\n    (203, 'IT'),\n    (204, 'Finance'),\n    (205, 'Development'),\n    (206, 'Transport'),\n    (207, 'Security');\n\nINSERT INTO \n\temployees(employee_id, first_name, last_name, department_assigned)\nVALUES\n\t(101, 'Neha', 'Gupta', 201);\n    \nDELETE FROM employees WHERE employee_id=101;\n    \nINSERT INTO \n\temployees(employee_id, first_name, last_name, department_assigned)\nVALUES\n\t(101, 'Neha', 'Gupta', 201),\n    (102, 'Varsha', 'Gupta', 201),\n    (103, 'Bharat', 'Sharma', 202),\n    (104, 'Gaurav', 'Kumar', '202'),\n    (105, 'Akshat', 'Kumar', 203),\n    (106, 'Gaurav', 'Kapoor', 203),\n    (107, 'Jeevan', 'Sharma', 204),\n    (108, 'Anand', 'Kumar', 204),\n    (109, 'Ravi', 'Kumar', 205"
+    },
+    {
+      "id": "1PCLv102yZoLUgz5sg7BMGew-k0I1Hhvx",
+      "title": "day-6.sql",
+      "localUrl": "/uploads/arvind/sql-day-6.sql",
+      "preview": "USE cdg_hyd_jfs_059;\n\n-- ONE-TO-ONE (MANDATORY)\nDROP TABLE passports;\nDROP TABLE persons;\n\nCREATE TABLE persons (\n    person_id INT PRIMARY KEY,\n    first_name VARCHAR(100) NOT NULL,\n    middle_name VARCHAR(100),\n    last_name VARCHAR(100) NOT NULL,\n    gender CHAR(1) NOT NULL CHECK (gender IN ('M' , 'F')),\n    date_of_birth DATE NOT NULL\n);\n\nCREATE TABLE passports (\n    passport_id INT PRIMARY KEY,\n    passport_number CHAR(6) NOT NULL,\n    date_of_issue DATE NOT NULL,\n    date_of_expiry DATE NOT NULL,\n    type CHAR(1) NOT NULL CHECK (type IN ('P' , 'S', 'D')),\n    person_id INT,\n    FOREIGN KEY (person_id)\n        REFERENCES persons (person_id)\n);\n\nCREATE TABLE passports (\n    passport_id INT PRIMARY KEY,\n    passport_number CHAR(6) NOT NULL,\n    date_of_issue DATE NOT NULL,\n    date_of_expiry DATE NOT NULL,\n    type CHAR(1) NOT NULL CHECK (type IN ('P' , 'S', 'D')),\n    person_id INT UNIQUE NOT NULL,\n    FOREIGN KEY (person_id)\n        REFERENCES persons (person_id)\n);\n\n-- APPLICANT 1 DETAILS\nINSERT INTO persons(person_id, first_name, middle_name, last_name, gender, date_of_birth)\nVALUES (101, 'Akash', 'Singh', 'Chauhan', 'M', '1989-10-22');\nINSERT INTO passports(passport_id, pas"
+    },
+    {
+      "id": "1nur8Gs0DyW2w2lKMlbQam87qCGY8SbBe",
+      "title": "day-7.sql",
+      "localUrl": "/uploads/arvind/sql-day-7.sql",
+      "preview": "USE cdg_hyd_jfs_059;\n\nDROP TABLE customers;\n\nCREATE TABLE customers (\n    customer_id INT PRIMARY KEY,\n    first_name VARCHAR(50) NOT NULL,\n    last_name VARCHAR(50) NOT NULL\n);\n\nCREATE TABLE orders (\n    order_id INT PRIMARY KEY,\n    date_of_order DATETIME NOT NULL,\n    total_amount DECIMAL(10, 2) NOT NULL,\n    customer_id INT NOT NULL,\n    FOREIGN KEY(customer_id) REFERENCES customers(customer_id)\n);\n\nINSERT INTO customers(customer_id, first_name, last_name)\nVALUES (101, 'Neha', 'Gupta'), (102, 'Ankit', 'Verma');\n\nINSERT INTO customers(customer_id, first_name, last_name)\nVALUES (103, 'Bharat', 'Sharma');\n\nINSERT INTO orders(order_id, date_of_order, total_amount, customer_id)\nVALUES (201, '2026-10-12 13:45:30', 25000, 101);\n\nINSERT INTO orders(order_id, date_of_order, total_amount, customer_id)\nVALUES (202, '2026-11-25 18:00:25', 500, 102);\n\nINSERT INTO orders(order_id, date_of_order, total_amount, customer_id)\nVALUES (203, '2026-11-25 15:10:01', 6500, 101);\n\nINSERT INTO orders(order_id, date_of_order, total_amount, customer_id)\nVALUES (204, '2026-11-25 15:10:01', 6500, 105);\n\nCREATE TABLE students (\n    student_id INT PRIMARY KEY,\n    first_name VARCHAR(50) NOT NULL,\n    last_nam"
+    },
+    {
+      "id": "14dzjCyvGZQ9s3Q_kAP6UhV99gnLBXTNg",
+      "title": "day-8.sql",
+      "localUrl": "/uploads/arvind/sql-day-8.sql",
+      "preview": "USE cdg_hyd_jfs_059;\n\nDROP TABLE employees;\nDROP TABLE parking_spaces;\n\nCREATE TABLE parking_spaces (\n    parking_space_id INT PRIMARY KEY,\n    slot_number INT UNIQUE NOT NULL,\n    basement_level INT NOT NULL\n);\n\nCREATE TABLE employees (\n    employee_id INT PRIMARY KEY,\n    first_name VARCHAR(100) NOT NULL,\n    last_name VARCHAR(100) NOT NULL,\n    parking_space_id INT,\n    FOREIGN KEY (parking_space_id) REFERENCES parking_spaces (parking_space_id)\n);\n\nCREATE TABLE parking_spaces (\n    parking_space_id INT,\n    slot_number INT NOT NULL,\n    basement_level INT NOT NULL,\n    CONSTRAINT `pk_parking_spaces_parking_space_id` PRIMARY KEY(parking_space_id),\n    CONSTRAINT `uq_parking_spaces_slot_number` UNIQUE(slot_number),\n    CONSTRAINT `chk_parking_spaces_slot_number` CHECK (slot_number > 1000 AND slot_number < 1006)\n);\n\nCREATE TABLE employees (\n    employee_id INT,\n    first_name VARCHAR(100) NOT NULL,\n    last_name VARCHAR(100) NOT NULL,\n    parking_space_id INT,\n    CONSTRAINT `pk_employees_employee_id` PRIMARY KEY(employee_id),\n    CONSTRAINT `fk_employees_parking_space_id` FOREIGN KEY (parking_space_id) REFERENCES parking_spaces (parking_space_id)\n);\n\nCREATE TABLE parking_spaces (\n"
+    }
+  ],
+  "exCoreJava": [
+    {
+      "id": "1sU6bThkP9IRhYgFiPYjwDbGU6oxQWoTw",
+      "title": "java-app-01"
+    },
+    {
+      "id": "10b60pswWXrvNCv9NxGspRKHfBLzXYtHn",
+      "title": "java-app-02"
+    },
+    {
+      "id": "1AfJYK_kyPP8w3-OpkVtqrYtVZ-J1bLsW",
+      "title": "java-app-03"
+    },
+    {
+      "id": "1UuXUBAyHom221sJqPYyLB1ZH8_VRWI5m",
+      "title": "java-app-04"
+    },
+    {
+      "id": "1N9xnAY8z324V2d2WdbP2JBdcYUblQJT6",
+      "title": "java-app-05"
+    },
+    {
+      "id": "13pBh1KHgOCbhcbuvTYjAKvGY09GhTGuF",
+      "title": "java-app-06"
+    },
+    {
+      "id": "1EKTRQzxwk2ufY3XxJedDQzIAW2sYQeoa",
+      "title": "java-app-07"
+    },
+    {
+      "id": "1Z23xvJl58lA1UlfiNM43yklMNJeBdlIC",
+      "title": "java-app-08"
+    },
+    {
+      "id": "1-UhCJqm12zelrCZidbkw6oxwmCRmvLuH",
+      "title": "java-app-09"
+    },
+    {
+      "id": "1T1VSzxRvapdGPyKomZrzq3lXtqBYwo22",
+      "title": "java-app-10"
+    },
+    {
+      "id": "1mxT9o1HJGGzd_3NnsHv9ytUTi11cHuOs",
+      "title": "java-app-11"
+    },
+    {
+      "id": "1HpLlb2x4YyFLHEaSjD-98IwSd7ONvA8y",
+      "title": "java-app-12"
+    },
+    {
+      "id": "12YRN6ZQefKrraa1rA6KFLLUFcdoLAhQ9",
+      "title": "java-app-13"
+    },
+    {
+      "id": "1RCYUrCDFSUXpfOMADxCVMF9rSTSSG6qA",
+      "title": "java-app-14"
+    },
+    {
+      "id": "1TegfeVWUMzoxafDWTkUSvZyGuH7kff09",
+      "title": "java-app-15"
+    },
+    {
+      "id": "1uEDfMZ9NIO6uyrtiNrD4dY-EzGv7nmi8",
+      "title": "java-app-16"
+    },
+    {
+      "id": "1afnd-12XKSE7MeftOjdKTUVp6eENr0r5",
+      "title": "java-app-17"
+    },
+    {
+      "id": "1x-AZ8YoA2H5HIsxifgsAWpQ8PFTFTE8t",
+      "title": "java-app-18"
+    }
+  ]
+}

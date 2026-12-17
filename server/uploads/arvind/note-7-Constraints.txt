@@ -1,0 +1,38 @@
+=====
+CONSTRAINTS
+=====
+- Constraints are rules applied to database columns or tables to enforce data accuracy, integrity, and reliability. 
+
+- If any insert, update, or delete operation violates a constraint, the database immediately aborts the action.
+
+- List of Constraints:
+	1. NOT NULL
+		- Prevents empty values in a column.	
+		- Every row must contain a valid value for this column.
+	2. UNIQUE			
+		- Ensures all values in a column are distinct.	
+		- Prevents duplicates.
+	3. PRIMARY KEY		
+		- Uniquely identifies each row in a table.
+		- Used by child table to link record in the parent table.
+		- Combines NOT NULL and UNIQUE.
+		- Limited to one per table.
+		- Can be one column or multiple columns.
+	4. FOREIGN KEY		
+		- Links a child table with the parent table.	
+		- Ensures values match a PRIMARY KEY in a parent table, preventing orphaned records.
+		- Can be one column or multiple columns.
+	5. CHECK
+		- Validates data against a specific condition.	
+		- Rejects values that evaluate to FALSE
+	6. DEFAULT	
+		- Assigns a fallback value automatically.	
+		- Triggers when no value is provided during an INSERT.
+
+- Constraints can be specified in two ways:
+	1. When a table is created (through the CREATE TABLE statement).
+	2. After a table is created (through the ALTER TABLE statement).
+	
+- Best Practices:
+	- Name your constraints. 
+	- Use the CONSTRAINT constraint_name syntax so error logs clearly identify which rule failed rather than displaying an auto-generated code.

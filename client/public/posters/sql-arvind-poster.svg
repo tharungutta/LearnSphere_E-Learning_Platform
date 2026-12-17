@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450" fill="none">
+  <rect width="800" height="450" fill="#101626"/>
+  <circle cx="670" cy="100" r="185" fill="#364BE8" fill-opacity="0.28"/>
+  <circle cx="140" cy="390" r="175" fill="#C7F36B" fill-opacity="0.16"/>
+  <rect x="490" y="110" width="240" height="230" rx="26" fill="#161F36" stroke="#C7F36B" stroke-width="2.5"/>
+  <text x="520" y="165" font-family="monospace" font-size="18" font-weight="700" fill="#C7F36B">SELECT * FROM</text>
+  <text x="520" y="205" font-family="monospace" font-size="18" font-weight="700" fill="#FAF9F5">INNER JOIN</text>
+  <text x="520" y="245" font-family="monospace" font-size="18" font-weight="700" fill="#FF926F">Constraints</text>
+  <rect x="520" y="275" width="175" height="36" rx="10" fill="#364BE8"/>
+  <text x="607" y="298" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="800" fill="#FFFFFF">8 NOTES + 8 SQL</text>
+  <rect x="56" y="76" width="165" height="32" rx="16" fill="#C7F36B"/>
+  <text x="138" y="97" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="800" fill="#101626">13-SESSION TRACK</text>
+  <text x="56" y="195" font-family="system-ui,sans-serif" font-size="48" font-weight="800" fill="#FAF9F5">SQL Mastery</text>
+  <text x="56" y="252" font-family="system-ui,sans-serif" font-size="20" font-weight="500" fill="#A4B0C6">Recordings, Notes &amp; Classroom SQL Files</text>
+  <text x="56" y="382" font-family="system-ui,sans-serif" font-size="16" font-weight="700" fill="#FF926F">Gutta Tharun &gt; Arvind Kumar</text>
+</svg>

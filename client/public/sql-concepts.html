@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Well-Structured Queries — Interactive SQL Concepts</title>
+  <link rel="stylesheet" href="/assets/course.css" />
+  <style>
+    body { margin: 0; }
+    #app .top > :not(.top-right), #app .top-right > :not(#theme) { display: none !important; }
+    #app .top-right { margin-left: auto; }
+    #app .app { grid-template-columns: minmax(0, 1fr) minmax(440px, 44%) !important; }
+    #app .right { gap: 8px; }
+    #app .step-card { padding: 10px 14px 10px; }
+    #app .step-card h2 { font-size: 17px; margin-bottom: 4px; }
+    #app .step-card p { font-size: 12.5px; line-height: 1.4; margin-bottom: 4px; }
+    #app .rs { max-height: 135px; overflow-y: auto; scrollbar-width: thin; padding: 0 12px 8px; }
+    #app .sql-card { min-height: 240px; flex: 1 1 auto; }
+    #app .sql-card pre, #app .sql-card code { white-space: pre-wrap; word-break: break-word; overflow-x: hidden; }
+    @media (max-width: 1024px) {
+      #app .app { grid-template-columns: 1fr !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <noscript>Well-Structured Queries is an interactive course and needs JavaScript to run.</noscript>
+  <script type="module" src="/assets/course.js"></script>
+</body>
+</html>

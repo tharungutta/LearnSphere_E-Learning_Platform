@@ -1,0 +1,37 @@
+=====
+TYPES OF DATABASES
+=====
+1. Relational Databases (RDBMS)
+	How it works: Data is stored in tables with rows and columns. Tables are linked together (related) using primary and foreign keys. They use Structured Query Language (SQL) and strictly adhere to ACID properties for reliable, error-free transactions.
+	Best used for: Highly structured data requiring strong consistency, such as CRM platforms, inventory management, and financial systems.
+	Popular systems: MySQL, PostgreSQL, and Oracle Database.
+
+2. NoSQL Databases
+	How it works: Designed to handle unstructured or semi-structured data without relying on traditional tables. Instead, they scale horizontally and use more flexible formats. They are typically broken into four sub-types:
+		- Document Stores: Store data in JSON-like documents (e.g., MongoDB).
+		- Key-Value Stores: Simple, ultra-fast databases that store data as pairs of keys and values (e.g., Redis).
+		- Wide-Column Stores: Organize data in flexible columns rather than rows (e.g., Apache Cassandra).
+		- Graph Databases: Map relationships between entities (like a social network), rather than the entities themselves (e.g., Neo4j).
+	Best used for: Big data, IoT applications, real-time analytics, and rapidly evolving data schemas.
+
+3. Cloud Databases
+	How it works: Hosted on a virtual environment via cloud computing platforms. They provide on-demand scalability, automated backups, and global availability without requiring on-premises servers.
+	Best used for: Modern applications, serverless architectures, and distributed development teams.
+	Popular systems: Amazon RDS, Google Cloud SQL, and Azure SQL.
+
+4. In-Memory Databases (IMDB)
+	How it works: Store data directly in the main memory (RAM) instead of on traditional disk drives. This eliminates disk latency to provide near-instantaneous read and write times.
+	Best used for: Caching, high-frequency trading, real-time gaming leaderboards, and session management.
+	Popular systems: Redis, Memcached.
+
+5. Time-Series Databases (TSDB)
+	How it works: Specialized to store and handle data that is tied specifically to timestamps and chronologic progression.
+	Best used for: Financial trading systems, IoT sensor monitoring, application metrics, and server monitoring.
+	Popular systems: InfluxDB.
+
+6. Legacy / Specialty Databases
+	- Hierarchical & Network Databases
+		- Older database types that organize data in tree-like or interconnected graph structures. 
+		- They are mostly found in legacy banking or mainframe systems.
+	- Object-Oriented Databases
+		- Store data in the form of objects, closely mimicking object-oriented programming (OOP) classes.

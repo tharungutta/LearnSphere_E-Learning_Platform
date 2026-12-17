@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450" fill="none">
+  <rect width="800" height="450" fill="#101626"/>
+  <circle cx="670" cy="340" r="200" fill="#364BE8" fill-opacity="0.30"/>
+  <circle cx="150" cy="90" r="160" fill="#C7F36B" fill-opacity="0.16"/>
+  <rect x="500" y="115" width="230" height="220" rx="26" fill="#161F36" stroke="#C7F36B" stroke-width="2.5"/>
+  <text x="530" y="175" font-family="monospace" font-size="20" font-weight="700" fill="#C7F36B">class Main {</text>
+  <text x="546" y="215" font-family="monospace" font-size="17" fill="#FAF9F5">OOP • Streams</text>
+  <text x="546" y="250" font-family="monospace" font-size="17" fill="#FF926F">Collections</text>
+  <text x="530" y="290" font-family="monospace" font-size="20" font-weight="700" fill="#C7F36B">}</text>
+  <rect x="56" y="76" width="150" height="32" rx="16" fill="#364BE8"/>
+  <text x="131" y="97" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="800" fill="#FFFFFF">16-DAY TRACK</text>
+  <text x="56" y="190" font-family="system-ui,sans-serif" font-size="38" font-weight="800" fill="#FAF9F5">Java Programming</text>
+  <text x="56" y="252" font-family="system-ui,sans-serif" font-size="20" font-weight="500" fill="#A4B0C6">Core Java, OOP &amp; Problem Solving</text>
+  <text x="56" y="382" font-family="system-ui,sans-serif" font-size="16" font-weight="700" fill="#C7F36B">Instructor: Gutta Tharun</text>
+</svg>

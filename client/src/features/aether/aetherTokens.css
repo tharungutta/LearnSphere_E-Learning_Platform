@@ -1,0 +1,46 @@
+/* AETHER STUDIO — Isolated Design Tokens (Porcelain, Mineral Stone, Obsidian Ink, Electric Cobalt, Signature Lime, Warm Coral) */
+.aether-root {
+  --ae-bg: #FAF9F5;
+  --ae-surface: #FFFFFF;
+  --ae-stone: #E9E4D9;
+  --ae-ink: #101626;
+  --ae-muted: #525B70;
+  --ae-cobalt: #364BE8;
+  --ae-lime: #C7F36B;
+  --ae-coral: #FF926F;
+  --ae-border: rgba(16, 22, 38, 0.11);
+  background-color: var(--ae-bg);
+  color: var(--ae-ink);
+}
+
+.dark .aether-root {
+  --ae-bg: #101626;
+  --ae-surface: #161F36;
+  --ae-stone: #1E2945;
+  --ae-ink: #FAF9F5;
+  --ae-muted: #A4B0C6;
+  --ae-cobalt: #5B6EF5;
+  --ae-lime: #C7F36B;
+  --ae-coral: #FF926F;
+  --ae-border: rgba(250, 249, 245, 0.12);
+}
+
+.aether-dots {
+  background-image: radial-gradient(rgba(16, 22, 38, 0.13) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+.dark .aether-dots {
+  background-image: radial-gradient(rgba(250, 249, 245, 0.11) 1px, transparent 1px);
+}
+
+.aether-grid {
+  background-image:
+    linear-gradient(to right, rgba(16, 22, 38, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(16, 22, 38, 0.055) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+.dark .aether-grid {
+  background-image:
+    linear-gradient(to right, rgba(250, 249, 245, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(250, 249, 245, 0.055) 1px, transparent 1px);
+}

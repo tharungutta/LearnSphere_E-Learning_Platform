@@ -1,0 +1,18 @@
+# Task Checklist
+- [x] Auth (register/login/logout/me/onboarding), role guard, protected routes
+- [x] Catalogue, filters, pagination, wishlist API, recently viewed (stored; no UI yet)
+- [x] Course detail, free enrollment
+- [x] Learning room, resume, progress, notes, shortcuts
+- [x] Student dashboard
+- [x] Light/dark themes, command palette
+- [ ] Review form UI, wishlist page, profile settings
+- [ ] Instructor portal + course builder + uploads
+- [ ] Admin dashboard + approvals + audit logs
+- [ ] Quizzes, assignments, notifications
+- [ ] Razorpay checkout, receipts
+- [ ] Certificates (PDFKit, QR, verify page)
+- [ ] Bookmarks, discussions, achievements/XP, forgot password
+- [ ] PWA, a11y audit, performance pass
+- [ ] AI assistant (optional)
+- [ ] README screenshots, DEMO.md, deployment docs
+- [ ] Code0 activities (user must do personally, see CODE0_EXPERIENCE.md)

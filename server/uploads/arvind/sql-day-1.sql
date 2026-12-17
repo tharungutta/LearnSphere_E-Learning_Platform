@@ -1,0 +1,12 @@
+-- DDL SQL STATEMENT TO CREATE A DATABASE
+CREATE DATABASE cdg_hyd_jfs_059;
+
+-- SWITCH TO / GET INSIDE A PARTICULAR DATABASE
+USE cdg_hyd_jfs_059;
+
+-- DDL SQL STATEMENT TO CREATE A TABLE
+CREATE TABLE customers (
+    customer_id INT,
+    first_name VARCHAR(50),
+    last_name VARCHAR(50)
+);

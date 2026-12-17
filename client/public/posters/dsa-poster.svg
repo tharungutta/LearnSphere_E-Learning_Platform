@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450" fill="none">
+  <rect width="800" height="450" fill="#101626"/>
+  <circle cx="670" cy="90" r="190" fill="#364BE8" fill-opacity="0.28"/>
+  <circle cx="130" cy="390" r="170" fill="#C7F36B" fill-opacity="0.16"/>
+  <path d="M510 140 L600 220 L690 140 M600 220 L600 320 M510 140 L450 230" stroke="#C7F36B" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="510" cy="140" r="14" fill="#364BE8" stroke="#C7F36B" stroke-width="3"/>
+  <circle cx="600" cy="220" r="16" fill="#FF926F" stroke="#FAF9F5" stroke-width="3"/>
+  <circle cx="690" cy="140" r="14" fill="#364BE8" stroke="#C7F36B" stroke-width="3"/>
+  <circle cx="600" cy="320" r="14" fill="#C7F36B"/>
+  <circle cx="450" cy="230" r="12" fill="#FAF9F5"/>
+  <rect x="56" y="76" width="150" height="32" rx="16" fill="#C7F36B"/>
+  <text x="131" y="97" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="800" fill="#101626">27-DAY TRACK</text>
+  <text x="56" y="185" font-family="system-ui,sans-serif" font-size="44" font-weight="800" fill="#FAF9F5">Data Structures</text>
+  <text x="56" y="238" font-family="system-ui,sans-serif" font-size="44" font-weight="800" fill="#C7F36B">&amp; Algorithms</text>
+  <text x="56" y="295" font-family="system-ui,sans-serif" font-size="19" font-weight="500" fill="#A4B0C6">Arrays • Trees • Graphs • Dynamic Programming</text>
+  <text x="56" y="382" font-family="system-ui,sans-serif" font-size="16" font-weight="700" fill="#FF926F">Instructor: Gutta Tharun</text>
+</svg>

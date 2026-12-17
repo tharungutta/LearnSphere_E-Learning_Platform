@@ -1,0 +1,10 @@
+# CodeRabbit config. A review only happens once the GitHub app is installed on the repo.
+language: en-US
+reviews:
+  profile: assertive
+  request_changes_workflow: false
+  path_instructions:
+    - path: "server/**"
+      instructions: "Check authz on every route, input validation with Zod, NoSQL injection, and that secrets never reach responses."
+    - path: "client/**"
+      instructions: "Check accessibility (focus, labels, reduced motion), unnecessary re-renders and error/empty/loading states."

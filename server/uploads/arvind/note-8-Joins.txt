@@ -1,0 +1,28 @@
+=====
+JOINS
+=====
+- A join is used to combine rows from two or more tables, based on a related column between them.
+
+- Types of joins:
+	- INNER JOIN / JOIN
+		- It returns only rows that have matching values in both tables.
+		- You can use just JOIN instead of INNER JOIN, as INNER is the default join type.
+	- LEFT / LEFT OUTER JOIN: 
+		- It returns all rows from the left table, and only the matched rows from the right table.
+		- If there is no match in the right table, the result for the columns from the right table will be NULL.
+		- The LEFT JOIN and LEFT OUTER JOIN keywords are equal.
+	- RIGHT / RIGHT OUTER JOIN: 
+		- It returns all rows from the right table, and only the matched rows from the left table (table).
+		- If there is no match in the left table, the result for the columns from the left table will be NULL.
+		- The RIGHT JOIN and RIGHT OUTER JOIN keywords are equal.
+	- FULL / OUTER JOIN:
+		- It returns all rows when there is a match in either the left or right table.
+		- If a row in the left table has no match in the right table, the result set includes the left row's data and NULL values for all columns of the right table.
+		- If a row in the right table has no match in the left table, the result set includes the right row's data and NULL values for all columns of the left table.
+		- The FULL JOIN and FULL OUTER JOIN keywords are equal.
+	- SELF JOIN:
+		- It allows to join a table to itself.
+	- CROSS JOIN:
+		- Returns a Cartesian product of rows from the joined tables i.e., it returns all rows from both tables, where each row is the combination of the row in the first table with the row in the second table. In general, if each table has n and m rows respectively, the result set will have n * m rows.
+	
+		

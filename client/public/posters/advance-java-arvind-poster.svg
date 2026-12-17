@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450" fill="none">
+  <rect width="800" height="450" fill="#101626"/>
+  <circle cx="660" cy="330" r="200" fill="#FF926F" fill-opacity="0.24"/>
+  <circle cx="140" cy="95" r="155" fill="#364BE8" fill-opacity="0.26"/>
+  <rect x="490" y="110" width="248" height="230" rx="24" fill="#161F36" stroke="#FF926F" stroke-width="2.5"/>
+  <text x="520" y="168" font-family="monospace" font-size="18" font-weight="700" fill="#FF926F">@WebServlet("/api")</text>
+  <text x="536" y="206" font-family="monospace" font-size="16" fill="#FAF9F5">JDBC • Servlets</text>
+  <text x="536" y="240" font-family="monospace" font-size="16" fill="#C7F36B">Enterprise Java</text>
+  <text x="520" y="280" font-family="monospace" font-size="18" font-weight="700" fill="#FF926F">// JFS-059</text>
+  <rect x="56" y="76" width="175" height="32" rx="16" fill="#FF926F"/>
+  <text x="143" y="97" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="800" fill="#101626">ARCHIVED COHORT</text>
+  <text x="56" y="192" font-family="system-ui,sans-serif" font-size="44" font-weight="800" fill="#FAF9F5">Advance Java</text>
+  <text x="56" y="246" font-family="system-ui,sans-serif" font-size="20" font-weight="500" fill="#A4B0C6">JDBC, Servlets &amp; Enterprise Sessions</text>
+  <text x="56" y="382" font-family="system-ui,sans-serif" font-size="16" font-weight="700" fill="#FF926F">Gutta Tharun &gt; Arvind Kumar</text>
+</svg>

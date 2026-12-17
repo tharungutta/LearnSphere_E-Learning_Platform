@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450" fill="none">
+  <rect width="800" height="450" fill="#101626"/>
+  <circle cx="670" cy="100" r="190" fill="#364BE8" fill-opacity="0.28"/>
+  <circle cx="140" cy="390" r="175" fill="#FF926F" fill-opacity="0.18"/>
+  <rect x="490" y="108" width="245" height="234" rx="26" fill="#161F36" stroke="#364BE8" stroke-width="2.5"/>
+  <text x="520" y="165" font-family="monospace" font-size="18" font-weight="700" fill="#FF926F">&lt;HTML5 /&gt;</text>
+  <text x="520" y="205" font-family="monospace" font-size="18" font-weight="700" fill="#C7F36B">.css-grid { }</text>
+  <text x="520" y="245" font-family="monospace" font-size="18" font-weight="700" fill="#FAF9F5">async JavaScript</text>
+  <rect x="520" y="275" width="180" height="36" rx="10" fill="#364BE8"/>
+  <text x="610" y="298" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="800" fill="#FFFFFF">HTML • CSS • JS NOTES</text>
+  <rect x="56" y="76" width="175" height="32" rx="16" fill="#C7F36B"/>
+  <text x="143" y="97" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="800" fill="#101626">DATE-WISE TRACK</text>
+  <text x="56" y="185" font-family="system-ui,sans-serif" font-size="44" font-weight="800" fill="#FAF9F5">Frontend Web</text>
+  <text x="56" y="238" font-family="system-ui,sans-serif" font-size="44" font-weight="800" fill="#C7F36B">Development</text>
+  <text x="56" y="295" font-family="system-ui,sans-serif" font-size="19" font-weight="500" fill="#A4B0C6">HTML, CSS, JavaScript Recordings &amp; Notes</text>
+  <text x="56" y="382" font-family="system-ui,sans-serif" font-size="16" font-weight="700" fill="#FF926F">Instructor: Gutta Tharun</text>
+</svg>

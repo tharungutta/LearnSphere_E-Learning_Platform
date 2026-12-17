@@ -1,0 +1,54 @@
+=====
+DATATYPES
+=====
+- The data type of a column defines what value the column can hold: integer, character, money, date and time, binary, and so on.
+
+- Each column in a database table is required to have a name and a data type.
+
+- The data type is a guideline for SQL to understand what type of data is expected inside of each column, and it also identifies how SQL will interact with the stored data.
+
+- MySQL Data Types:
+	- Numeric Data Types:
+		MySQL supports both exact value numbers (integers and fixed-point) and approximate value numbers (floating-point).
+		Data Type			Storage/Size		Description & Ranges
+		TINYINT				1 byte				Range from -128 to 127 (0 to 255 if UNSIGNED).
+		SMALLINT			2 bytes				Range from -32,768 to 32,767 (0 to 65,535 if UNSIGNED).
+		MEDIUMINT			3 bytes				Range from -8,388,608 to 8,388,607 (0 to 16,777,215 if UNSIGNED).
+		INT / INTEGER		4 bytes				Range from -2.14B to 2.14B (0 to 4.29B if UNSIGNED).
+		BIGINT				8 bytes				Extremely large integers.
+		DECIMAL / NUMERIC	Variable			Fixed-point exact values. Ideal for financial records.
+		FLOAT				4 bytes				Floating-point approximate values.
+		DOUBLE				8 bytes				Double-precision approximate values.
+		BIT					Variable			Stores bit-field values up to 64 bits.
+		BOOLEAN				1 byte				Synonym for TINYINT(1). 0 is false, non-zero is true.
+
+	- String (Character) Data Types:
+		These types store text, characters, or raw binary data representations.
+		- CHAR(size): Fixed-length text up to 255 characters. Pads trailing spaces up to the assigned size.
+		- VARCHAR(size): Variable-length text with a maximum size of 65,535 characters. Uses only the necessary storage space plus prefix bytes.
+	
+	- TEXT types: Used for large blocks of text.
+		TINYTEXT: Up to 255 characters.
+		TEXT: Up to 65,535 characters.
+		MEDIUMTEXT: Up to 16,777,215 characters.
+		LONGTEXT: Up to 4,294,967,295 characters (4GB).
+	
+	- BINARY(size) & VARBINARY(size): Similar to CHAR and VARCHAR but store binary byte strings instead of non-binary character strings.
+	
+	- BLOB types: Binary Large Objects used for raw binary files like images, audio, or encrypted data blocks. It scales down to TINYBLOB, BLOB, MEDIUMBLOB, and LONGBLOB.
+	
+	- ENUM: A string object where you predefine a list of permitted values. The column holds exactly one value chosen from that set.
+	
+	-SET: A string object that can hold zero or more values chosen from a list of predefined strings.
+
+	- Date and Time Data Types:
+		These track chronological values and generally require formatting inputs in standard YYYY-MM-DD styles.
+		- DATE: Stores a date value without time. Format: YYYY-MM-DD.'
+		- TIME: Stores elapsed time or time-of-day. Format: HH:MM:SS.
+		- DATETIME: Stores a combined date and time value. Format: YYYY-MM-DD HH:MM:SS. Range spans from year 1000 to 9999.
+		- TIMESTAMP: Stores a localized date and time stamp. Format: YYYY-MM-DD HH:MM:SS. Its value automatically converts to UTC for storage and back to local time upon retrieval. Range spans from 1970 to 2038.
+		- YEAR: Stores a 2-digit or 4-digit year format.
+
+	- Specialized Data Types:
+		- JSON: Native data type available since MySQL 5.7. It parses, validates, and stores JSON documents safely to allow optimized key-value lookups directly inside SQL queries.
+		-Spatial Data Types: Native geometries used to evaluate coordinates and geographic data maps. Includes elements like POINT, LINESTRING, and POLYGON.

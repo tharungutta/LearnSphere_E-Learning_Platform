@@ -1,0 +1,22 @@
+=====
+COMMANDS
+=====
+A. DDL (Data Definition Language)
+Purpose: Used to define database and table structure.
+Commands: CREATE, ALTER, DROP, TRUNCATE, & RENAME
+
+B. DML (Data Manipulation Language)
+Purpose: Used to manipulate data.
+Commands: INSERT, UPDATE & DELETE
+
+C. DQL (Data Query Language)
+Purpose: Used to retrieve data.
+Command: SELECT
+
+D. DCL (Data Control Language)
+Purpose: Used for permissions.
+Commands: GRANT & REVOKE
+
+E. TCL (Transaction Control Language)
+Purpose: Used for transaction management.
+Commands: COMMIT, ROLLBACK, AND SAVEPOINT

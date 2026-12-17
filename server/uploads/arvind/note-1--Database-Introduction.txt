@@ -1,0 +1,28 @@
+=====
+INTRODUCTION TO DATABASE
+=====
+What is DBMS?
+	- A Database Management System acts as a digital filing cabinet. 
+	- It provides software tools to store, update, and search data, but handles information as independent files. 
+	- Because it lacks structural rules linking these files, the application logic must manually handle how data fits together. This makes it lightweight but inefficient for large enterprise business frameworks.
+	- Examples: XML, Windows Registry, File Systems, etc.
+
+What is RDBMS?
+	- is a database management system (DBMS) based on the relational model introduced by E.F. Codd. 
+	- It breaks data down into clear entities (tables) where rows denote unique records and columns define attributes. 
+	- Its strength lies in using Constraints and Keys to guarantee that data across multiple tables remains synchronized and accurate (referential integrity).
+	- Examples: MySQL, PostgreSQL, Oracle, SQL Server, etc.
+
+When to use which?
+	- Choose a basic DBMS for standalone applications, small configuration setups, or processing simple hierarchical lists where infrastructure overhead must remain minimal.
+	- Choose an RDBMS for enterprise software, e-commerce networks, banking platforms, or any application managing vast amounts of interconnected transactional data that requires absolute accuracy and multi-user access.
+
+Core Components:
+	- Schema: The logical structure and blueprint of the database, outlining how data is organized and the relationships between tables.
+	- Database: A container or collection of organized tables containing related information.
+	- Table (Relation): A collection of related data entries structured into rows and columns.
+	- Column (Attribute/Field): The vertical entity in a table that holds a specific type of data (e.g., Age or Name).
+	- Row (Tuple/Record): The horizontal entity in a table that represents a single, complete entry of data.
+	- Relationships: A logical connection between different tables (entities), established on the basis of interaction among these tables.
+	- Keys: Each row in a table has its own unique key. Rows in a table can be linked to rows in other tables using key.
+	- Result Set: The set of results returned by a query, usually in the same format as the database the query is called on.

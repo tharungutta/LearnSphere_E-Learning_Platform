@@ -1,0 +1,132 @@
+@import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource-variable/geist';
+@import 'video.js/dist/video-js.css';
+@import '@xyflow/react/dist/style.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* AETHER STUDIO — SCULPTURAL EDITORIAL
+   Obsidian Ink #101626 | Electric Cobalt #364BE8 | Signature Lime #C7F36B | Warm Coral #FF926F | Mineral Stone #E9E4D9 | Porcelain #FAF9F5 */
+:root {
+  --ae-bg: #FAF9F5;
+  --ae-surface: #FFFFFF;
+  --ae-stone: #E9E4D9;
+  --ae-ink: #101626;
+  --ae-muted: 82 91 112;
+  --ae-cobalt: #364BE8;
+  --ae-lime: #C7F36B;
+  --ae-coral: #FF926F;
+  --ae-border: rgba(16, 22, 38, 0.11);
+
+  --bg: 250 249 245;        /* Porcelain #FAF9F5 */
+  --raised: 255 255 255;    /* Pure White */
+  --sunken: 233 228 217;    /* Mineral Stone #E9E4D9 */
+  --ink: 16 22 38;          /* Obsidian Ink #101626 */
+  --muted: 82 91 112;
+  --line: 222 217 206;
+  --accent: 54 75 232;      /* Electric Cobalt #364BE8 */
+  --accent-ink: 255 255 255;
+  --teal: 15 118 110;
+  --signal: 255 146 111;    /* Warm Coral #FF926F */
+  --lime: 184 230 42;
+  --emerald: 5 150 105;
+
+  --glass-surface: rgba(255, 255, 255, 0.82);
+  --glass-surface-strong: rgba(255, 255, 255, 0.94);
+  --glass-border: rgba(16, 22, 38, 0.11);
+  --glass-blur: 18px;
+  --glass-shadow: 0 12px 36px rgba(16, 22, 38, 0.06);
+  --prism-gradient: linear-gradient(135deg, #364BE8 0%, #C7F36B 60%, #FF926F 100%);
+}
+
+.dark {
+  --ae-bg: #101626;
+  --ae-surface: #161F36;
+  --ae-stone: #1E2945;
+  --ae-ink: #FAF9F5;
+  --ae-cobalt: #5B6EF5;
+  --ae-border: rgba(250, 249, 245, 0.12);
+
+  --bg: 16 22 38;           /* Obsidian Ink #101626 */
+  --raised: 22 31 54;
+  --sunken: 30 41 69;
+  --ink: 250 249 245;       /* Porcelain #FAF9F5 */
+  --muted: 164 176 198;
+  --line: 40 53 84;
+  --accent: 91 110 245;
+  --accent-ink: 250 249 245;
+  --teal: 45 212 191;
+  --signal: 255 146 111;
+  --lime: 198 244 50;
+  --emerald: 16 185 129;
+
+  --glass-surface: rgba(20, 34, 61, 0.70);
+  --glass-surface-strong: rgba(20, 34, 61, 0.92);
+  --glass-border: rgba(255, 255, 255, 0.13);
+  --glass-shadow: 0 16px 48px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+}
+
+@layer base {
+  html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+  body {
+    background-color: rgb(var(--bg));
+    color: rgb(var(--ink));
+    font-family: 'Geist Variable', system-ui, sans-serif;
+    overflow-x: hidden;
+  }
+  h1, h2, h3, h4, .font-display {
+    font-family: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+    letter-spacing: -0.025em;
+  }
+}
+
+/* 5 Celestial Prism Glass Variants */
+.glass-crystal {
+  background: var(--glass-surface);
+  backdrop-filter: blur(26px) saturate(150%);
+  -webkit-backdrop-filter: blur(26px) saturate(150%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+
+.glass-opal, .spatial-glass {
+  background: var(--glass-surface-strong);
+  backdrop-filter: blur(20px) saturate(135%);
+  -webkit-backdrop-filter: blur(20px) saturate(135%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+
+.glass-prism {
+  background: linear-gradient(145deg, rgba(101, 199, 247, 0.16), rgba(247, 168, 184, 0.14) 55%, rgba(255, 214, 165, 0.18)), var(--glass-surface-strong);
+  backdrop-filter: blur(24px) saturate(155%);
+  -webkit-backdrop-filter: blur(24px) saturate(155%);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow: var(--glass-shadow);
+}
+.dark .glass-prism {
+  background: linear-gradient(145deg, rgba(101, 199, 247, 0.14), rgba(247, 168, 184, 0.10) 55%, rgba(255, 214, 165, 0.12)), var(--glass-surface-strong);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.glass-peach {
+  background: linear-gradient(145deg, rgba(255, 214, 165, 0.28), rgba(247, 168, 184, 0.12)), var(--glass-surface-strong);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 214, 165, 0.55);
+}
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* Editorial display & Obsidian Landing/Auth utilities */
+.display { font-family: 'Bricolage Grotesque Variable', sans-serif; font-weight: 800; line-height: .94; letter-spacing: -.04em; }
+.display-light { font-weight: 200; }
+.btn-wipe { position: relative; overflow: hidden; isolation: isolate; }
+.btn-wipe::before { content: ''; position: absolute; inset: 0; z-index: -1; background: rgb(var(--lime)); transform: translateY(101%); transition: transform .45s cubic-bezier(.7,0,.2,1); }
+.btn-wipe:hover::before { transform: none; }
+.btn-wipe:hover { color: #0e1016; }
+.reveal-row { display: block; overflow: hidden; padding-bottom: .06em; }
+.reveal-row > span { display: block; transform: translateY(105%); animation: rise 1s cubic-bezier(.16,1,.3,1) forwards; }
+@keyframes rise { to { transform: none; } }
