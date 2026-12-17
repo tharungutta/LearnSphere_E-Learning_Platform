@@ -27,7 +27,7 @@ export default function CartDrawer() {
     setBusy(true);
     try {
       const count = items.length;
-      await Promise.all(items.map((item) => post(`/api/courses/${item.slug}/enroll`, { paymentMethod: 'aether_checkout' })));
+      await Promise.all(items.map((item) => post(`/api/courses/${item.slug || item._id}/enroll`, { paymentMethod: 'aether_checkout' })));
       setUnlockedCount(count);
       setCelebrating(true);
       dispatch(clearCart());
@@ -36,7 +36,7 @@ export default function CartDrawer() {
       setTimeout(() => {
         setCelebrating(false);
         dispatch(pushToast({ type: 'success', message: `${count} course${count > 1 ? 's' : ''} unlocked!` }));
-        navigate('/dashboard');
+        navigate('/dashboard?tab=courses');
       }, 650);
     } catch (err) {
       dispatch(pushToast({ type: 'error', message: err.message }));

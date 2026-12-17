@@ -31,8 +31,9 @@ export default function CourseDetail() {
     setBusy(true);
     try {
       await post(`/api/courses/${course.slug}/enroll`, {});
-      dispatch(pushToast({ type: 'success', message: 'Enrolled! Opening workspace...' }));
-      navigate(`/learn/${course.slug}`);
+      window.dispatchEvent(new Event('ls:enrolled'));
+      dispatch(pushToast({ type: 'success', message: 'Enrolled! Opening My Courses...' }));
+      navigate('/dashboard?tab=courses');
     } catch (err) {
       dispatch(pushToast({ type: 'error', message: err.message }));
     } finally {

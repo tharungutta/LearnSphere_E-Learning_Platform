@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import { motion } from 'motion/react';
 import {
@@ -65,7 +65,12 @@ const GROUPS = [
 export default function StudentDashboard() {
   const { user } = useSelector((s) => s.auth);
   const dispatch = useDispatch();
-  const [tab, setTab] = useState('overview');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [tab, setTabState] = useState(() => searchParams.get('tab') || 'overview');
+  const setTab = (nextTab) => {
+    setTabState(nextTab);
+    setSearchParams(nextTab === 'overview' ? {} : { tab: nextTab }, { replace: true });
+  };
   const [data, setData] = useState(null);
   const [continueList, setContinueList] = useState([]);
   const [dailyChallenge, setDailyChallenge] = useState(null);
@@ -91,23 +96,51 @@ export default function StudentDashboard() {
   });
 
   useEffect(() => {
+    const urlTab = searchParams.get('tab');
+    if (urlTab && urlTab !== tab) setTabState(urlTab);
+  }, [searchParams]);
+
+  useEffect(() => {
     const loadDash = () => {
       get('/api/me/dashboard').then(setData).catch(() => {});
       get('/api/progress/continue-learning').then((r) => setContinueList(r.items || [])).catch(() => {});
       get('/api/courses?limit=24&sort=popular').then((r) => setCatalogCourses(r.items || [])).catch(() => {});
+    };
+    const handleEnrolled = () => {
+      setTab('courses');
+      loadDash();
+    };
+    const handleVisible = () => {
+      if (document.visibilityState === 'visible') loadDash();
     };
     loadDash();
     get('/api/challenges/daily').then((r) => setDailyChallenge(r.challenge)).catch(() => {});
     get('/api/flashcards/statistics').then((r) => setFcStats(r.stats || { dueCards: 0 })).catch(() => {});
     get('/api/roadmaps/my-roadmaps').then((r) => setRoadmap(r.roadmaps?.[0] || null)).catch(() => {});
     get('/api/tutors').then((r) => setTutorsList(r.tutors || [])).catch(() => {});
-    window.addEventListener('ls:enrolled', loadDash);
-    return () => window.removeEventListener('ls:enrolled', loadDash);
+    window.addEventListener('ls:enrolled', handleEnrolled);
+    window.addEventListener('focus', loadDash);
+    document.addEventListener('visibilitychange', handleVisible);
+    return () => {
+      window.removeEventListener('ls:enrolled', handleEnrolled);
+      window.removeEventListener('focus', loadDash);
+      document.removeEventListener('visibilitychange', handleVisible);
+    };
   }, []);
 
   useEffect(() => {
     if (!timerOn) return;
-    const id = setInterval(() => setSeconds((s) => s + 1), 1000);
+    const id = setInterval(() => {
+      setSeconds((s) => {
+        const next = s + 1;
+        if (next > 0 && next % 15 === 0) {
+          post('/api/me/study-time', { seconds: 15 })
+            .then(() => get('/api/me/dashboard').then(setData))
+            .catch(() => {});
+        }
+        return next;
+      });
+    }, 1000);
     return () => clearInterval(id);
   }, [timerOn]);
 
@@ -152,15 +185,19 @@ export default function StudentDashboard() {
   }
 
   async function logStudySession() {
-    if (seconds < 5) return;
+    const unsynced = seconds % 15;
     setTimerOn(false);
+    setSeconds(0);
     try {
-      await post('/api/me/study-time', { seconds });
-      setSeconds(0);
+      if (unsynced >= 1) {
+        await post('/api/me/study-time', { seconds: unsynced });
+      }
       const updated = await get('/api/me/dashboard');
       setData(updated);
-      dispatch(pushToast({ type: 'success', message: 'Study minutes logged!' }));
-    } catch {}
+      dispatch(pushToast({ type: 'success', message: 'Study minutes logged & graph updated!' }));
+    } catch (err) {
+      dispatch(pushToast({ type: 'error', message: err.message || 'Could not log study minutes.' }));
+    }
   }
 
   const firstName = (user?.name || 'Learner').split(' ')[0];
