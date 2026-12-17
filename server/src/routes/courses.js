@@ -132,13 +132,24 @@ router.get('/:slug', optionalAuth, asyncHandler(async (req, res) => {
 }));
 
 async function completeEnrollment(userId, course, status, paymentMethod) {
+  const existing = await Enrollment.exists({ user: userId, course: course._id });
+  if (existing) return;
+
   let created = false;
   try {
     await Enrollment.create({ user: userId, course: course._id });
     created = true;
-    await Course.updateOne({ _id: course._id }, { $inc: { enrollmentCount: 1 } });
-  } catch (e) { if (e.code !== 11000) throw e; }
+  } catch (e) {
+    if (e.code !== 11000) throw e;
+    const nowExists = await Enrollment.exists({ user: userId, course: course._id });
+    if (!nowExists) {
+      await Enrollment.syncIndexes();
+      await Enrollment.create({ user: userId, course: course._id });
+      created = true;
+    }
+  }
   if (created) {
+    await Course.updateOne({ _id: course._id }, { $inc: { enrollmentCount: 1 } });
     const receiptNo = `RCP-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
     await Promise.all([
       Transaction.create({
