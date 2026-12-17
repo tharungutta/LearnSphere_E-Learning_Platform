@@ -14,6 +14,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { getQuizBank } from './quizBank.js';
+import { syncDriveFolders } from '../services/driveSyncService.js';
 
 const arvindData = JSON.parse(readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'arvindDriveData.json'), 'utf8'));
 
@@ -384,6 +385,7 @@ export async function seedDatabase(options = {}) {
       });
     }
 
+    await syncDriveFolders().catch(() => {});
     console.log(`[Seed] Successfully seeded ${catalog.length} courses (English + Telugu) and verified accounts.`);
   }
 

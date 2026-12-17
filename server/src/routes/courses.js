@@ -11,7 +11,7 @@ import { optionalAuth, requireAuth } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
 import { reviewSchema } from '../utils/validators.js';
 import { AppError, asyncHandler } from '../utils/AppError.js';
-import { syncDriveFolders } from '../services/driveSyncService.js';
+import { syncDriveFolders, syncDriveFoldersIfStale } from '../services/driveSyncService.js';
 
 const router = Router();
 const escapeRx = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -24,6 +24,7 @@ const PATH_DEFS = [
 ];
 
 router.get('/', optionalAuth, asyncHandler(async (req, res) => {
+  syncDriveFoldersIfStale(120000).catch(() => {});
   const { q, category, language, spokenLanguage, level, price, minRating, maxHours, sort = 'popular' } = req.query;
   const page = Math.max(1, parseInt(req.query.page, 10) || 1);
   const limit = Math.min(24, Math.max(1, parseInt(req.query.limit, 10) || 15));
