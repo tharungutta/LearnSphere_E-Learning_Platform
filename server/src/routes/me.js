@@ -29,7 +29,7 @@ router.get('/dashboard', asyncHandler(async (req, res) => {
   const since = new Date(); since.setUTCDate(since.getUTCDate() - 6);
   const sinceKey = since.toISOString().slice(0, 10);
 
-  const [enrollments, activity, allDays, rawNotes, recentQuizzes, projects, certificates, transactions, notifications, leaderboardRows] = await Promise.all([
+  const [enrollments, activity, allDays, rawNotes, recentQuizzes, projects, certificates, transactions, notifications, enrolledUsers, activeUsers] = await Promise.all([
     Enrollment.find({ user: uid }).sort({ lastAccessedAt: -1 })
       .populate({ path: 'course', select: CARD + ' project modules.title modules.lessons._id modules.lessons.title', populate: { path: 'instructor', select: 'name' } }).lean(),
     Activity.find({ user: uid, day: { $gte: sinceKey } }).lean(),
@@ -40,8 +40,36 @@ router.get('/dashboard', asyncHandler(async (req, res) => {
     Certificate.find({ user: uid }).sort({ issuedAt: -1 }).lean(),
     Transaction.find({ user: uid }).sort({ createdAt: -1 }).lean(),
     Notification.find({ user: uid }).sort({ createdAt: -1 }).limit(25).lean(),
-    User.find({ showOnLeaderboard: true, status: 'active' }).select('name headline xp streakBonusDays').sort({ xp: -1 }).limit(15).lean(),
+    Enrollment.distinct('user'),
+    Activity.distinct('user', { seconds: { $gt: 0 } }),
   ]);
+
+  const activeLearnerIds = Array.from(new Set([...enrolledUsers, ...activeUsers].map((id) => String(id))))
+    .filter((id) => mongoose.isValidObjectId(id))
+    .map((id) => new mongoose.Types.ObjectId(id));
+
+  const leaderboardRows = await User.find({
+    showOnLeaderboard: true,
+    status: 'active',
+    role: 'student',
+    email: { $not: /@learnsphere\.demo$/i },
+    $or: [{ xp: { $gt: 0 } }, { _id: { $in: activeLearnerIds } }],
+  })
+    .select('name headline xp')
+    .sort({ xp: -1, updatedAt: -1 })
+    .limit(15)
+    .lean();
+
+  const lbIds = leaderboardRows.map((u) => u._id);
+  const lbActivities = lbIds.length
+    ? await Activity.find({ user: { $in: lbIds }, seconds: { $gt: 0 } }).select('user day').lean()
+    : [];
+  const lbDaysByUser = new Map();
+  for (const a of lbActivities) {
+    const k = String(a.user);
+    if (!lbDaysByUser.has(k)) lbDaysByUser.set(k, []);
+    lbDaysByUser.get(k).push(a.day);
+  }
 
   const week = Array.from({ length: 7 }, (_, i) => {
     const d = new Date(since); d.setUTCDate(since.getUTCDate() + i);
@@ -113,7 +141,7 @@ router.get('/dashboard', asyncHandler(async (req, res) => {
     name: u.name,
     headline: u.headline,
     xp: u.xp || 0,
-    streakDays: String(u._id) === String(uid) ? Math.max(streak, u.streakBonusDays || 0) : (u.streakBonusDays || 0),
+    streakDays: computeStreak(lbDaysByUser.get(String(u._id)) || []),
     isMe: String(u._id) === String(uid),
   }));
 

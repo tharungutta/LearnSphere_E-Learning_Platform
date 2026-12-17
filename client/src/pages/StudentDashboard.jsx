@@ -440,59 +440,67 @@ export default function StudentDashboard() {
                 <span className="px-3 py-1 rounded-full glass-peach text-xs font-bold text-ink">Top Engineers</span>
               </div>
 
-              {/* Animated Top 3 Podium */}
-              <div className="grid sm:grid-cols-3 gap-4 items-stretch">
-                {(data?.leaderboard || []).slice(0, 3).map((l, idx) => (
-                  <motion.div
-                    key={l.id || idx}
-                    initial={{ opacity: 0, y: 18, scale: 0.96 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    whileHover={{ y: -4 }}
-                    transition={{ delay: idx * 0.08, type: 'spring', stiffness: 280, damping: 22 }}
-                    className={`p-5 rounded-[20px] flex flex-col justify-between space-y-3 ${
-                      idx === 0 ? 'glass-peach' : idx === 1 ? 'glass-prism' : 'glass-crystal'
-                    }`}
-                  >
-                    <div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-raised/70">Rank #{l.rank}</span>
-                        <span className="text-[11px] font-semibold text-teal">{l.streakDays || 0}d streak</span>
-                      </div>
-                      <p className="font-display font-bold text-lg mt-3">{l.name}</p>
-                      <p className="text-xs text-muted truncate">{l.headline}</p>
-                    </div>
-                    <p className="font-display font-extrabold text-2xl text-accent pt-1"><NumberTicker value={l.xp || 0} /> XP</p>
-                  </motion.div>
-                ))}
-              </div>
-
-              <div className="space-y-2.5">
-                {(data?.leaderboard || []).map((l, idx) => {
-                  const maxXp = Math.max(100, data?.leaderboard?.[0]?.xp || 1000);
-                  const pct = Math.min(100, Math.round(((l.xp || 0) / maxXp) * 100));
-                  return (
-                    <motion.div
-                      key={l.id || idx}
-                      initial={{ opacity: 0, x: -12 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: idx * 0.04 }}
-                      className={`p-4 rounded-2xl space-y-2.5 ${l.isMe ? 'glass-prism ring-1 ring-accent/40' : 'glass-crystal'}`}
-                    >
-                      <div className="flex items-center justify-between gap-3">
-                        <div className="flex items-center gap-3 min-w-0">
-                          <span className="w-8 h-8 rounded-full bg-accent/15 text-accent text-xs font-extrabold flex items-center justify-center shrink-0">#{l.rank}</span>
-                          <div className="min-w-0">
-                            <p className="font-semibold text-sm truncate">{l.name} {l.isMe && <span className="text-accent font-bold">(You)</span>}</p>
-                            <p className="text-xs text-muted truncate">{l.headline}</p>
+              {(data?.leaderboard || []).length === 0 ? (
+                <div className="p-8 rounded-2xl glass-crystal text-center text-sm text-muted">
+                  No active learners on the leaderboard yet. Enroll in a course or complete a lesson to claim Rank #1!
+                </div>
+              ) : (
+                <>
+                  {/* Animated Top 3 Podium */}
+                  <div className="grid sm:grid-cols-3 gap-4 items-stretch">
+                    {(data?.leaderboard || []).slice(0, 3).map((l, idx) => (
+                      <motion.div
+                        key={l.id || idx}
+                        initial={{ opacity: 0, y: 18, scale: 0.96 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        whileHover={{ y: -4 }}
+                        transition={{ delay: idx * 0.08, type: 'spring', stiffness: 280, damping: 22 }}
+                        className={`p-5 rounded-[20px] flex flex-col justify-between space-y-3 ${
+                          idx === 0 ? 'glass-peach' : idx === 1 ? 'glass-prism' : 'glass-crystal'
+                        }`}
+                      >
+                        <div>
+                          <div className="flex items-center justify-between">
+                            <span className="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-raised/70">Rank #{l.rank}</span>
+                            <span className="text-[11px] font-semibold text-teal">{l.streakDays || 0}d streak</span>
                           </div>
+                          <p className="font-display font-bold text-lg mt-3">{l.name}</p>
+                          <p className="text-xs text-muted truncate">{l.headline}</p>
                         </div>
-                        <span className="font-bold text-sm text-teal shrink-0">{l.xp} XP • {l.streakDays || 0}d</span>
-                      </div>
-                      <CrystalProgress value={pct} />
-                    </motion.div>
-                  );
-                })}
-              </div>
+                        <p className="font-display font-extrabold text-2xl text-accent pt-1"><NumberTicker value={l.xp || 0} /> XP</p>
+                      </motion.div>
+                    ))}
+                  </div>
+
+                  <div className="space-y-2.5">
+                    {(data?.leaderboard || []).map((l, idx) => {
+                      const maxXp = Math.max(100, data?.leaderboard?.[0]?.xp || 1000);
+                      const pct = Math.min(100, Math.round(((l.xp || 0) / maxXp) * 100));
+                      return (
+                        <motion.div
+                          key={l.id || idx}
+                          initial={{ opacity: 0, x: -12 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{ delay: idx * 0.04 }}
+                          className={`p-4 rounded-2xl space-y-2.5 ${l.isMe ? 'glass-prism ring-1 ring-accent/40' : 'glass-crystal'}`}
+                        >
+                          <div className="flex items-center justify-between gap-3">
+                            <div className="flex items-center gap-3 min-w-0">
+                              <span className="w-8 h-8 rounded-full bg-accent/15 text-accent text-xs font-extrabold flex items-center justify-center shrink-0">#{l.rank}</span>
+                              <div className="min-w-0">
+                                <p className="font-semibold text-sm truncate">{l.name} {l.isMe && <span className="text-accent font-bold">(You)</span>}</p>
+                                <p className="text-xs text-muted truncate">{l.headline}</p>
+                              </div>
+                            </div>
+                            <span className="font-bold text-sm text-teal shrink-0">{l.xp} XP • {l.streakDays || 0}d</span>
+                          </div>
+                          <CrystalProgress value={pct} />
+                        </motion.div>
+                      );
+                    })}
+                  </div>
+                </>
+              )}
             </GlassPanel>
           )}
 

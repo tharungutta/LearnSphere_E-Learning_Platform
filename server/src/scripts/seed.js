@@ -259,13 +259,13 @@ export async function seedDatabase(options = {}) {
     }
     for (const peer of leaderboardLearners) {
       if (!await User.exists({ email: peer.email })) {
-        await User.create({ ...peer, password: env.demoPassword, role: 'student', onboarded: true, showOnLeaderboard: true });
+        await User.create({ ...peer, password: env.demoPassword, role: 'student', onboarded: true, showOnLeaderboard: false });
       }
     }
     if (!await User.exists({ email: 'admin@learnsphere.demo' })) await User.create({ name: 'LearnSphere Admin', email: 'admin@learnsphere.demo', password: env.demoPassword, role: 'admin', onboarded: true, showOnLeaderboard: false });
     let demoStudent = await User.findOne({ email: 'student@learnsphere.demo' });
     if (!demoStudent) {
-      demoStudent = await User.create({ name: 'Demo Student', email: 'student@learnsphere.demo', password: env.demoPassword, role: 'student', onboarded: true, interests: ['Backend', 'Web Development'], goal: 'Get a developer job' });
+      demoStudent = await User.create({ name: 'Demo Student', email: 'student@learnsphere.demo', password: env.demoPassword, role: 'student', onboarded: true, showOnLeaderboard: false, interests: ['Backend', 'Web Development'], goal: 'Get a developer job' });
       await Notification.create({ user: demoStudent._id, type: 'welcome', title: 'Welcome to LearnSphere', body: 'Explore curated cohorts, pass 25Q monitored exams, and complete capstone projects.' });
     }
 
