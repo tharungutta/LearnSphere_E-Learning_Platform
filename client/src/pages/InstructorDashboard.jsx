@@ -22,6 +22,7 @@ function parseVideoSource(type, raw) {
 export default function InstructorDashboard() {
   const dispatch = useDispatch();
   const [data, setData] = useState(null);
+  const [loadErr, setLoadErr] = useState('');
   const [tab, setTab] = useState('courses');
   const [form, setForm] = useState({
     title: '', tagline: '', description: '', category: 'Web Development',
@@ -37,11 +38,14 @@ export default function InstructorDashboard() {
   const [newNote, setNewNote] = useState({ lessonIndex: 0, title: '', url: '', fileType: 'pdf' });
 
   async function load() {
+    setLoadErr('');
     const res = await get('/api/instructor/overview');
     setData(res);
   }
 
-  useEffect(() => { load().catch(() => {}); }, []);
+  useEffect(() => {
+    load().catch((err) => setLoadErr(err.message || 'Unable to load Instructor Studio.'));
+  }, []);
 
   async function uploadAsset(e, field) {
     const file = e.target.files?.[0];
@@ -250,7 +254,36 @@ export default function InstructorDashboard() {
     }
   }
 
-  if (!data) return <Layout><div className="max-w-5xl mx-auto p-12 text-center text-muted">Loading Instructor Studio...</div></Layout>;
+  if (loadErr) {
+    return (
+      <Layout>
+        <div className="max-w-lg mx-auto p-12 text-center space-y-3">
+          <p className="text-sm font-semibold text-red-500">{loadErr}</p>
+          <button type="button" onClick={() => load().catch((e) => setLoadErr(e.message))} className="px-4 py-2 rounded-xl bg-accent text-white text-xs font-semibold">
+            Retry
+          </button>
+        </div>
+      </Layout>
+    );
+  }
+  if (!data) {
+    return (
+      <Layout>
+        <div className="max-w-6xl mx-auto p-8 space-y-4">
+          <div className="h-16 rounded-2xl bg-sunken animate-pulse" />
+          <div className="grid sm:grid-cols-3 gap-4">
+            <div className="h-24 rounded-2xl bg-sunken animate-pulse" />
+            <div className="h-24 rounded-2xl bg-sunken animate-pulse" />
+            <div className="h-24 rounded-2xl bg-sunken animate-pulse" />
+          </div>
+          <div className="grid md:grid-cols-2 gap-4">
+            <div className="h-28 rounded-2xl bg-sunken animate-pulse" />
+            <div className="h-28 rounded-2xl bg-sunken animate-pulse" />
+          </div>
+        </div>
+      </Layout>
+    );
+  }
   const { stats, courses = [], enrollments = [], instructorStatus } = data;
 
   return (

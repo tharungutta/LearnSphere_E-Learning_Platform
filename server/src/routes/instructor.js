@@ -23,7 +23,10 @@ function slugify(str) {
 }
 
 router.get('/overview', asyncHandler(async (req, res) => {
-  const courses = await Course.find({ instructor: req.user._id }).sort('-createdAt').lean();
+  const courses = await Course.find({ instructor: req.user._id })
+    .select('-quiz.questions -modules.lessons.transcript -modules.lessons.lessonQuiz')
+    .sort('-createdAt')
+    .lean();
   const courseIds = courses.map((c) => c._id);
 
   const [enrollments, transactions, liveSessions, submissions, discussions] = await Promise.all([
@@ -31,7 +34,7 @@ router.get('/overview', asyncHandler(async (req, res) => {
       .populate('user', 'name email avatar headline')
       .populate('course', 'title slug price')
       .sort('-createdAt')
-      .limit(100)
+      .limit(50)
       .lean(),
     Transaction.find({ status: { $in: ['paid', 'completed'] }, amount: { $gt: 0 }, course: { $in: courseIds } }).lean(),
     LiveSession.find({ instructor: req.user._id }).sort('scheduledAt').lean(),
@@ -39,7 +42,7 @@ router.get('/overview', asyncHandler(async (req, res) => {
       .populate('user', 'name email')
       .populate('course', 'title slug')
       .sort('-createdAt')
-      .limit(50)
+      .limit(30)
       .lean(),
     Discussion.find({ course: { $in: courseIds } })
       .populate('author', 'name')
