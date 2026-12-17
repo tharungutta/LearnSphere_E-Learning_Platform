@@ -31,10 +31,10 @@ router.get('/dashboard', asyncHandler(async (req, res) => {
 
   const [enrollments, activity, allDays, rawNotes, recentQuizzes, projects, certificates, transactions, notifications, leaderboardRows] = await Promise.all([
     Enrollment.find({ user: uid }).sort({ lastAccessedAt: -1 })
-      .populate({ path: 'course', select: CARD + ' modules project', populate: { path: 'instructor', select: 'name' } }).lean(),
+      .populate({ path: 'course', select: CARD + ' project modules.title modules.lessons._id modules.lessons.title', populate: { path: 'instructor', select: 'name' } }).lean(),
     Activity.find({ user: uid, day: { $gte: sinceKey } }).lean(),
     Activity.find({ user: uid, seconds: { $gt: 0 } }).select('day').lean(),
-    Note.find({ user: uid }).sort({ createdAt: -1 }).limit(30).populate('course', 'title slug modules').lean(),
+    Note.find({ user: uid }).sort({ createdAt: -1 }).limit(30).populate('course', 'title slug modules.lessons._id modules.lessons.title').lean(),
     QuizAttempt.find({ user: uid }).sort({ createdAt: -1 }).limit(15).populate('course', 'title slug').lean(),
     ProjectSubmission.find({ user: uid }).lean(),
     Certificate.find({ user: uid }).sort({ issuedAt: -1 }).lean(),

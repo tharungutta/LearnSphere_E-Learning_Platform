@@ -27,18 +27,17 @@ export default function CartDrawer() {
     setBusy(true);
     try {
       const count = items.length;
-      for (const item of items) {
-        await post(`/api/courses/${item.slug}/enroll`, { paymentMethod: 'aether_checkout' });
-      }
+      await Promise.all(items.map((item) => post(`/api/courses/${item.slug}/enroll`, { paymentMethod: 'aether_checkout' })));
       setUnlockedCount(count);
       setCelebrating(true);
       dispatch(clearCart());
       dispatch(setCartOpen(false));
+      window.dispatchEvent(new Event('ls:enrolled'));
       setTimeout(() => {
         setCelebrating(false);
-        dispatch(pushToast({ type: 'success', message: `${count} course${count > 1 ? 's' : ''} unlocked in your Aether Studio workspace!` }));
+        dispatch(pushToast({ type: 'success', message: `${count} course${count > 1 ? 's' : ''} unlocked!` }));
         navigate('/dashboard');
-      }, 1900);
+      }, 650);
     } catch (err) {
       dispatch(pushToast({ type: 'error', message: err.message }));
     } finally {
@@ -114,7 +113,7 @@ export default function CartDrawer() {
                   <motion.div
                     initial={{ width: '0%' }}
                     animate={{ width: '100%' }}
-                    transition={{ duration: 1.7, ease: 'easeInOut' }}
+                    transition={{ duration: 0.55, ease: 'easeInOut' }}
                     className="h-full bg-gradient-to-r from-[#364BE8] via-[#C7F36B] to-[#FF926F]"
                   />
                 </div>

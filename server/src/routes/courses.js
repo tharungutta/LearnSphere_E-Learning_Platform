@@ -140,15 +140,17 @@ async function completeEnrollment(userId, course, status, paymentMethod) {
   } catch (e) { if (e.code !== 11000) throw e; }
   if (created) {
     const receiptNo = `RCP-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
-    await Transaction.create({
-      user: userId, course: course._id, receiptNo, courseTitle: course.title,
-      amount: course.price, status, paymentMethod,
-    });
-    await Notification.create({
-      user: userId, type: 'enrollment',
-      title: `Enrolled in ${course.title}`,
-      body: status === 'paid' ? `Payment of ₹${course.price} confirmed (${receiptNo}).` : 'Free enrollment active. Complete lessons, proctored quiz, and project for your certificate.',
-    });
+    await Promise.all([
+      Transaction.create({
+        user: userId, course: course._id, receiptNo, courseTitle: course.title,
+        amount: course.price, status, paymentMethod,
+      }),
+      Notification.create({
+        user: userId, type: 'enrollment',
+        title: `Enrolled in ${course.title}`,
+        body: status === 'paid' ? `Payment of ₹${course.price} confirmed (${receiptNo}).` : 'Free enrollment active. Complete lessons, proctored quiz, and project for your certificate.',
+      }),
+    ]);
   }
 }
 
@@ -157,7 +159,7 @@ router.post('/:idOrSlug/enroll', requireAuth, asyncHandler(async (req, res) => {
   const isId = mongoose.isValidObjectId(idOrSlug);
   const course = await Course.findOne(
     isId ? { _id: idOrSlug, status: 'published' } : { slug: idOrSlug, status: 'published' }
-  );
+  ).select('_id price title').lean();
   if (!course) throw new AppError(404, 'Course not found.');
   if (course.price > 0) {
     throw new AppError(402, 'Paid course enrollment requires verified payment gateway integration. All free courses remain available.');

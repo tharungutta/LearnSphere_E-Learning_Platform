@@ -91,13 +91,18 @@ export default function StudentDashboard() {
   });
 
   useEffect(() => {
-    get('/api/me/dashboard').then(setData).catch(() => {});
-    get('/api/progress/continue-learning').then((r) => setContinueList(r.items || [])).catch(() => {});
+    const loadDash = () => {
+      get('/api/me/dashboard').then(setData).catch(() => {});
+      get('/api/progress/continue-learning').then((r) => setContinueList(r.items || [])).catch(() => {});
+      get('/api/courses?limit=24&sort=popular').then((r) => setCatalogCourses(r.items || [])).catch(() => {});
+    };
+    loadDash();
     get('/api/challenges/daily').then((r) => setDailyChallenge(r.challenge)).catch(() => {});
     get('/api/flashcards/statistics').then((r) => setFcStats(r.stats || { dueCards: 0 })).catch(() => {});
     get('/api/roadmaps/my-roadmaps').then((r) => setRoadmap(r.roadmaps?.[0] || null)).catch(() => {});
-    get('/api/courses?limit=24&sort=popular').then((r) => setCatalogCourses(r.items || [])).catch(() => {});
     get('/api/tutors').then((r) => setTutorsList(r.tutors || [])).catch(() => {});
+    window.addEventListener('ls:enrolled', loadDash);
+    return () => window.removeEventListener('ls:enrolled', loadDash);
   }, []);
 
   useEffect(() => {
