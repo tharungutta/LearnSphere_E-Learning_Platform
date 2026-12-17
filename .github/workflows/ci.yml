@@ -10,6 +10,10 @@ jobs:
         with: { node-version: 22, cache: npm, cache-dependency-path: server/package-lock.json }
       - run: npm ci
       - run: npm test
+        env:
+          MONGODB_URI: mongodb://127.0.0.1:1/unused
+          JWT_SECRET: ci-test-secret-key-at-least-32-chars-long
+          ALLOWED_ORIGINS: http://localhost:5173
   client:
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: client } }
