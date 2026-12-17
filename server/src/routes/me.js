@@ -16,8 +16,9 @@ import { upload, privateUpload } from '../middleware/upload.js';
 import { validate } from '../middleware/validate.js';
 import { profileSchema } from '../utils/validators.js';
 import { asyncHandler, AppError } from '../utils/AppError.js';
-import { computeStreak } from '../utils/progress.js';
+import { computeStreak, dayKey } from '../utils/progress.js';
 import { ACHIEVEMENT_CATALOG } from '../utils/gamification.js';
+import { recordLearningActivity } from '../services/activityService.js';
 
 const router = Router();
 router.use(requireAuth);
@@ -64,6 +65,7 @@ router.get('/dashboard', asyncHandler(async (req, res) => {
       course,
       progressPercent: e.progressPercent,
       completedCount: e.completedLessons.length,
+      totalLessons: lessons.length,
       quizPassed: quizPassSet.has(cid),
       projectSubmitted: projectSet.get(cid) || null,
       nextLesson: next ? { id: next._id, title: next.title } : null,
@@ -196,6 +198,25 @@ router.post('/subscription', asyncHandler(async (req, res) => {
     body: 'Starter Free plan is active.',
   });
   res.status(200).json({ success: true, user: req.user.toPublic() });
+}));
+
+router.post('/study-time', asyncHandler(async (req, res) => {
+  const rawSec = Number(req.body?.seconds) || 0;
+  const seconds = Math.min(7200, Math.max(5, Math.round(rawSec)));
+  const today = dayKey();
+  await Activity.updateOne(
+    { user: req.user._id, day: today },
+    { $inc: { seconds } },
+    { upsert: true }
+  );
+  await recordLearningActivity({
+    userId: req.user._id,
+    activityType: 'study_timer',
+    sourceId: today,
+    idempotencyKey: `${req.user._id}:timer:${Date.now()}`,
+    durationSeconds: seconds,
+  });
+  res.json({ success: true, loggedSeconds: seconds });
 }));
 
 router.post('/notifications/read-all', asyncHandler(async (req, res) => {

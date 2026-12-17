@@ -56,7 +56,7 @@ export const cartSlice = createSlice({
 export const uiSlice = createSlice({
   name: 'ui',
   initialState: {
-    theme: (() => { try { return localStorage.getItem('ls-theme') || 'dark'; } catch { return 'dark'; } })(),
+    theme: (() => { try { return localStorage.getItem('ls-theme') || 'light'; } catch { return 'light'; } })(),
     toasts: [],
   },
   reducers: {

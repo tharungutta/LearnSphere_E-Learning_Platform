@@ -5,6 +5,8 @@ import Enrollment from '../models/Enrollment.js';
 import Course from '../models/Course.js';
 import { requireAuth } from '../middleware/auth.js';
 import { AppError, asyncHandler } from '../utils/AppError.js';
+import Activity from '../models/Activity.js';
+import { dayKey } from '../utils/progress.js';
 import { recordLearningActivity } from '../services/activityService.js';
 
 const router = Router();
@@ -54,12 +56,18 @@ router.put('/lessons/:lessonId', asyncHandler(async (req, res) => {
   await enrollment.save();
 
   if (deltaSec >= 10) {
+    const safeDelta = Math.min(120, Number(deltaSec));
+    await Activity.updateOne(
+      { user: req.user._id, day: dayKey() },
+      { $inc: { seconds: safeDelta } },
+      { upsert: true }
+    );
     await recordLearningActivity({
       userId: req.user._id,
       activityType: 'video_watch',
       sourceId: req.params.lessonId,
       idempotencyKey: `${req.user._id}:watch:${req.params.lessonId}:${Math.floor(Date.now() / 60000)}`,
-      durationSeconds: Math.min(120, Number(deltaSec)),
+      durationSeconds: safeDelta,
     });
   }
 

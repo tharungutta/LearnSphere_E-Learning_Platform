@@ -63,8 +63,11 @@ export default function LearningStudio() {
     try {
       const res = await get(`/api/learn/${slug}`);
       setData(res);
-      const first = res.course?.modules?.[0]?.lessons?.[0];
-      setActiveLesson((prev) => prev || first || null);
+      const allLessons = res.course?.modules?.flatMap((m) => m.lessons || []) || [];
+      const resumed = res.lastLessonId
+        ? allLessons.find((l) => String(l._id) === String(res.lastLessonId))
+        : null;
+      setActiveLesson((prev) => prev || resumed || allLessons[0] || null);
       if (res.course?._id) {
         get(`/api/community/discussions?courseId=${res.course._id}`).then((r) => setDiscussions(r.threads || [])).catch(() => {});
       }
@@ -82,19 +85,27 @@ export default function LearningStudio() {
     get(`/api/ai/lessons/${activeLesson._id}/summaries`).then((r) => setSummary(r.summaries?.[0] || null)).catch(() => {});
   }, [data?.course?._id, activeLesson?._id]);
 
-  const syncTimestamp = useCallback(async (pos, dur) => {
+  const syncTimestamp = useCallback(async (pos, dur, delta = 15) => {
     if (!data?.course?._id || !activeLesson?._id) return;
     put(`/api/progress/lessons/${activeLesson._id}`, {
-      courseId: data.course._id, positionSec: Math.round(pos || 0), durationSec: Math.round(dur || 0), deltaSec: 12,
+      courseId: data.course._id, positionSec: Math.round(pos || 0), durationSec: Math.round(dur || 0), deltaSec: delta,
     }).catch(() => {});
   }, [data?.course?._id, activeLesson?._id]);
 
-  // Periodic heart-beat sync for YouTube embeds every 15s
+  // Save active lesson immediately + advance timestamp & study time every 15s for YouTube/Drive
   useEffect(() => {
-    if (!data?.course?._id || !activeLesson?._id || activeLesson?.type === 'mp4') return;
-    const id = setInterval(() => { syncTimestamp(savedPos + 15, activeLesson.durationSec || 600); }, 15000);
+    if (!data?.course?._id || !activeLesson?._id) return;
+    syncTimestamp(savedPos, activeLesson.durationSec || 600, 0);
+    if (activeLesson?.type === 'mp4') return;
+    const id = setInterval(() => {
+      setSavedPos((prev) => {
+        const next = prev + 15;
+        syncTimestamp(next, activeLesson.durationSec || 600, 15);
+        return next;
+      });
+    }, 15000);
     return () => clearInterval(id);
-  }, [data?.course?._id, activeLesson, savedPos, syncTimestamp]);
+  }, [data?.course?._id, activeLesson?._id, activeLesson?.type, activeLesson?.durationSec, syncTimestamp]);
 
   if (error) {
     return (

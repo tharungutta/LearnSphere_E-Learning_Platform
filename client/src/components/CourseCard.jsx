@@ -102,6 +102,15 @@ export default function CourseCard({ course, wishlisted = false, onToggleWishlis
             )}
           </div>
           <div className="relative">
+            {course.enrolled ? (
+              <Link
+                to={`/learn/${course.slug}`}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald text-white shadow-sm hover:opacity-95 transition"
+              >
+                <Check className="w-3.5 h-3.5 stroke-[2.75]" /> Added
+              </Link>
+            ) : (
+            <>
             <AnimatePresence>
               {justAdded && (
                 <>
@@ -147,6 +156,8 @@ export default function CourseCard({ course, wishlisted = false, onToggleWishlis
                 )}
               </AnimatePresence>
             </motion.button>
+            </>
+            )}
           </div>
         </div>
       </div>

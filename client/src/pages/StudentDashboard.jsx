@@ -376,7 +376,15 @@ export default function StudentDashboard() {
                   <div key={e.course?._id} className="p-4 rounded-xl border border-line space-y-3 bg-sunken/30">
                     <img src={e.course?.thumbnail} alt={e.course?.title} className="w-full aspect-video object-cover rounded-xl" />
                     <p className="font-bold text-base line-clamp-1">{e.course?.title}</p>
-                    <p className="text-xs text-muted">Progress: {e.progressPercent || 0}% • {e.course?.spokenLanguage}</p>
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between text-xs text-muted">
+                        <span>{e.completedCount || 0}/{e.totalLessons || e.course?.lessonCount || 1} lessons • {e.course?.spokenLanguage}</span>
+                        <span className="font-bold text-accent">{e.progressPercent || 0}%</span>
+                      </div>
+                      <div className="h-2 rounded-full bg-line overflow-hidden">
+                        <div className="h-full bg-emerald transition-all duration-300" style={{ width: `${e.progressPercent || 0}%` }} />
+                      </div>
+                    </div>
                     <div className="flex gap-2">
                       <Link to={`/learn/${e.course?.slug}`} className="px-3.5 py-2 rounded-xl bg-accent text-white text-xs font-semibold">Open Studio</Link>
                       <Link to={`/quiz/${e.course?.slug}`} className="px-3.5 py-2 rounded-xl border border-line text-xs font-semibold hover:bg-sunken">25Q Exam</Link>
@@ -591,7 +599,15 @@ export default function StudentDashboard() {
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
                 {catalogCourses
                   .filter((c) => !catalogQ.trim() || `${c.title} ${c.creatorChannel} ${c.category} ${c.language}`.toLowerCase().includes(catalogQ.toLowerCase()))
-                  .map((c) => <CourseCard key={c._id} course={c} />)}
+                  .map((c) => (
+                    <CourseCard
+                      key={c._id}
+                      course={{
+                        ...c,
+                        enrolled: c.enrolled || enrollments.some((e) => String(e.course?._id) === String(c._id)),
+                      }}
+                    />
+                  ))}
               </div>
             </div>
           )}
