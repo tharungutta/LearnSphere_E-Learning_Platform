@@ -383,26 +383,6 @@ export default function InstructorDashboard() {
                         </div>
                       </div>
                     </div>
-                    {editing.resources?.length > 0 && (
-                      <div className="flex flex-wrap gap-2 pt-1">
-                        {editing.resources.map((res, rIdx) => (
-                          <span key={rIdx} className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-accent/30 bg-accent/10 text-accent text-xs font-semibold">
-                            <FileText className="w-3 h-3" /> {res.title}
-                            <button
-                              type="button"
-                              onClick={() => setEditing((prev) => ({
-                                ...prev,
-                                resources: prev.resources.filter((_, i) => i !== rIdx),
-                              }))}
-                              className="hover:text-red-500 ml-1"
-                              title="Remove full course note"
-                            >
-                              <X className="w-3 h-3" />
-                            </button>
-                          </span>
-                        ))}
-                      </div>
-                    )}
                   </div>
 
                   {/* Add Another Video Lesson */}
@@ -440,26 +420,6 @@ export default function InstructorDashboard() {
                         </button>
                       </div>
                     </div>
-                    {editing.resources?.length > 0 && (
-                      <div className="flex flex-wrap gap-2 pt-1">
-                        {editing.resources.map((res, rIdx) => (
-                          <span key={rIdx} className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-accent/30 bg-accent/10 text-accent text-xs font-semibold">
-                            <FileText className="w-3 h-3" /> {res.title}
-                            <button
-                              type="button"
-                              onClick={() => setEditing((prev) => ({
-                                ...prev,
-                                resources: prev.resources.filter((_, i) => i !== rIdx),
-                              }))}
-                              className="hover:text-red-500 ml-1"
-                              title="Remove full course note"
-                            >
-                              <X className="w-3 h-3" />
-                            </button>
-                          </span>
-                        ))}
-                      </div>
-                    )}
                   </div>
 
                   {/* Add Notes to Lesson(s) */}
@@ -566,26 +526,6 @@ export default function InstructorDashboard() {
                       <h3 className="font-display font-bold text-lg mt-0.5 truncate">{c.title}</h3>
                       <p className="text-xs text-muted mt-1">{c.lessonCount} lessons • ₹{c.price} • {c.enrollmentCount} students</p>
                     </div>
-                    {editing.resources?.length > 0 && (
-                      <div className="flex flex-wrap gap-2 pt-1">
-                        {editing.resources.map((res, rIdx) => (
-                          <span key={rIdx} className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-accent/30 bg-accent/10 text-accent text-xs font-semibold">
-                            <FileText className="w-3 h-3" /> {res.title}
-                            <button
-                              type="button"
-                              onClick={() => setEditing((prev) => ({
-                                ...prev,
-                                resources: prev.resources.filter((_, i) => i !== rIdx),
-                              }))}
-                              className="hover:text-red-500 ml-1"
-                              title="Remove full course note"
-                            >
-                              <X className="w-3 h-3" />
-                            </button>
-                          </span>
-                        ))}
-                      </div>
-                    )}
                   </div>
                   <div className="flex items-center gap-1 shrink-0">
                     <button type="button" onClick={() => startEdit(c)} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-line text-xs font-semibold hover:border-accent hover:text-accent">
