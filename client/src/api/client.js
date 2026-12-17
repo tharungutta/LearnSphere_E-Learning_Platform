@@ -16,16 +16,31 @@ async function tryRefresh() {
 }
 
 export async function api(path, opts = {}) {
-  const { body, headers, _retried, ...rest } = opts;
-  const res = await fetch(`${BASE}${path}`, {
-    credentials: 'include',
-    headers: {
-      ...(body instanceof FormData ? {} : { 'Content-Type': 'application/json' }),
-      ...headers,
-    },
-    ...(body !== undefined ? { body: body instanceof FormData ? body : JSON.stringify(body) } : {}),
-    ...rest,
-  });
+  const { body, headers, _retried, _netRetried, ...rest } = opts;
+  const method = (rest.method || 'GET').toUpperCase();
+  let res;
+  try {
+    res = await fetch(`${BASE}${path}`, {
+      credentials: 'include',
+      headers: {
+        ...(body instanceof FormData ? {} : { 'Content-Type': 'application/json' }),
+        ...headers,
+      },
+      ...(body !== undefined ? { body: body instanceof FormData ? body : JSON.stringify(body) } : {}),
+      ...rest,
+    });
+  } catch (networkErr) {
+    if (method === 'GET' && !_netRetried) {
+      await new Promise((r) => setTimeout(r, 1500));
+      return api(path, { ...opts, _netRetried: true });
+    }
+    throw networkErr;
+  }
+
+  if (method === 'GET' && [502, 503, 504].includes(res.status) && !_netRetried) {
+    await new Promise((r) => setTimeout(r, 1800));
+    return api(path, { ...opts, _netRetried: true });
+  }
 
   if (res.status === 401 && !_retried && !path.startsWith('/api/auth/login') && !path.startsWith('/api/auth/refresh')) {
     const refreshed = await tryRefresh();

@@ -50,7 +50,11 @@ function Protected({ roles, children }) {
 
 export default function App() {
   const dispatch = useDispatch();
-  useEffect(() => { dispatch(fetchMe()); }, [dispatch]);
+  useEffect(() => {
+    dispatch(fetchMe());
+    const base = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
+    fetch(`${base}/api/health`).catch(() => {});
+  }, [dispatch]);
 
   return (
     <BrowserRouter>

@@ -64,6 +64,8 @@ async function cacheDriveFile(fileId, subdir, filename, isText = true) {
       return null;
     }
   };
+  const alreadyCached = await cachedResult();
+  if (alreadyCached) return alreadyCached;
   try {
     const res = await fetch(`https://drive.google.com/uc?export=download&id=${fileId}`, { redirect: 'follow' });
     if (!res.ok) return await cachedResult();
@@ -83,7 +85,7 @@ async function cacheDriveFile(fileId, subdir, filename, isText = true) {
 let lastSyncAt = 0;
 let inFlightSync = null;
 
-export async function syncDriveFoldersIfStale(maxAgeMs = 120000) {
+export async function syncDriveFoldersIfStale(maxAgeMs = 10 * 60 * 1000) {
   if (Date.now() - lastSyncAt < maxAgeMs) return { skipped: true };
   if (!inFlightSync) {
     inFlightSync = syncDriveFolders()

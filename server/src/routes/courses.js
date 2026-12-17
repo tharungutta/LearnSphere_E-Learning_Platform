@@ -24,7 +24,8 @@ const PATH_DEFS = [
 ];
 
 router.get('/', optionalAuth, asyncHandler(async (req, res) => {
-  syncDriveFoldersIfStale(120000).catch(() => {});
+  syncDriveFoldersIfStale(10 * 60 * 1000).catch(() => {});
+  if (!req.user) res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
   const { q, category, language, spokenLanguage, level, price, minRating, maxHours, sort = 'popular' } = req.query;
   const page = Math.max(1, parseInt(req.query.page, 10) || 1);
   const limit = Math.min(24, Math.max(1, parseInt(req.query.limit, 10) || 15));
@@ -93,7 +94,10 @@ router.post('/sync-drive', requireAuth, asyncHandler(async (_req, res) => {
 }));
 
 router.get('/:slug', optionalAuth, asyncHandler(async (req, res) => {
-  const course = await Course.findOne({ slug: req.params.slug }).populate('instructor', 'name headline bio').lean();
+  const course = await Course.findOne({ slug: req.params.slug })
+    .select('-quiz.questions -modules.lessons.transcript -modules.lessons.lessonQuiz')
+    .populate('instructor', 'name headline bio')
+    .lean();
   const isOwner = req.user && course && String(course.instructor._id) === String(req.user._id);
   if (!course || (course.status !== 'published' && !isOwner && req.user?.role !== 'admin')) throw new AppError(404, 'Course not found.');
   const enrollment = req.user ? await Enrollment.findOne({ user: req.user._id, course: course._id }).lean() : null;
