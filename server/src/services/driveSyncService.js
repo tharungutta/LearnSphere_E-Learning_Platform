@@ -157,7 +157,7 @@ export async function syncDriveFolders() {
             },
           },
         },
-        { upsert: true, new: true }
+        { upsert: true, returnDocument: 'after' }
       );
       summary.updated.push(`frontend:${lessons.length}`);
     }

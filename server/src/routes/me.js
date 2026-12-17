@@ -12,7 +12,7 @@ import Certificate from '../models/Certificate.js';
 import Transaction from '../models/Transaction.js';
 import Notification from '../models/Notification.js';
 import { requireAuth } from '../middleware/auth.js';
-import { upload } from '../middleware/upload.js';
+import { upload, privateUpload } from '../middleware/upload.js';
 import { validate } from '../middleware/validate.js';
 import { profileSchema } from '../utils/validators.js';
 import { asyncHandler, AppError } from '../utils/AppError.js';
@@ -148,9 +148,10 @@ router.post('/avatar', upload.single('avatar'), asyncHandler(async (req, res) =>
   res.json({ success: true, user: req.user.toPublic(), avatar: req.user.avatar });
 }));
 
-router.post('/resume', upload.single('resume'), asyncHandler(async (req, res) => {
+const resumeUpload = privateUpload('resumes');
+router.post('/resume', resumeUpload.single('resume'), asyncHandler(async (req, res) => {
   if (!req.file) throw new AppError(400, 'Please select a PDF resume file.');
-  req.user.resumeFile = `/uploads/${req.file.filename}`;
+  req.user.resumeFile = `/api/files/private/resumes/${req.file.filename}`;
   await req.user.save();
   res.json({ success: true, user: req.user.toPublic(), resumeFile: req.user.resumeFile });
 }));
@@ -178,34 +179,23 @@ const PLAN_PRICES = {
 
 router.post('/subscription', asyncHandler(async (req, res) => {
   const plan = ['free', 'pro', 'ultra'].includes(req.body?.plan) ? req.body.plan : null;
-  const billing = req.body?.billing === 'yearly' ? 'yearly' : 'monthly';
-  if (!plan) throw new AppError(400, 'Select a valid plan (free, pro, or ultra).');
-  const method = String(req.body?.paymentMethod || 'UPI / Card (Razorpay Sandbox)').slice(0, 50);
-  const amount = PLAN_PRICES[plan][billing];
+  if (!plan) throw new AppError(400, 'Select a valid plan.');
+  if (plan !== 'free') {
+    throw new AppError(402, 'Paid plan checkout is disabled until a live payment gateway is configured. Only the Free tier is active.');
+  }
 
-  req.user.plan = plan;
-  req.user.planBilling = billing;
+  req.user.plan = 'free';
+  req.user.planBilling = 'monthly';
   req.user.planUpdatedAt = new Date();
-  if (plan !== 'free') req.user.xp = (req.user.xp || 0) + 100;
   await req.user.save();
 
-  const receiptNo = `SUB-${plan.toUpperCase()}-${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
-  await Transaction.create({
-    user: req.user._id,
-    kind: 'plan',
-    receiptNo,
-    courseTitle: `${PLAN_PRICES[plan].label} (${billing})`,
-    amount,
-    status: amount > 0 ? 'paid' : 'free',
-    paymentMethod: amount > 0 ? method : 'Free Tier',
-  });
   await Notification.create({
     user: req.user._id,
     type: 'enrollment',
-    title: `Plan activated: ${PLAN_PRICES[plan].label}`,
-    body: amount > 0 ? `Paid ₹${amount} (${billing}) via ${method}. All ${plan.toUpperCase()} features & course passes unlocked.` : 'Switched to Starter Free plan.',
+    title: 'Plan updated: Starter Free',
+    body: 'Starter Free plan is active.',
   });
-  res.status(201).json({ success: true, user: req.user.toPublic(), receiptNo });
+  res.status(200).json({ success: true, user: req.user.toPublic() });
 }));
 
 router.post('/notifications/read-all', asyncHandler(async (req, res) => {
@@ -217,6 +207,11 @@ router.patch('/notifications/:id/read', asyncHandler(async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) throw new AppError(400, 'Invalid notification.');
   await Notification.updateOne({ _id: req.params.id, user: req.user._id }, { $set: { read: true } });
   res.json({ success: true });
+}));
+
+router.get('/wishlist', asyncHandler(async (req, res) => {
+  const wish = await User.findById(req.user._id).populate({ path: 'wishlist', select: CARD, populate: { path: 'instructor', select: 'name' } }).lean();
+  res.json({ success: true, courses: wish?.wishlist || [] });
 }));
 
 router.post('/wishlist/:courseId', asyncHandler(async (req, res) => {

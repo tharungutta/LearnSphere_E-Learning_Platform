@@ -1,21 +1,24 @@
 # Handover
-**State:** v1 Foundation complete and runnable. Server tests 13/13 pass against a real MongoDB; client production build succeeds. The UI has NOT been viewed in a real browser yet (no browser in the build sandbox). Do that first.
-
-**Latest completed task:** learning room + dashboard.
-**Exact next task:** open the app in a browser, fix any visual/runtime issues, verify each seeded YouTube video actually plays (see KNOWN_ISSUES), then start v2: instructor course builder (`server/src/routes/instructor.js` with ownership checks, `client/src/pages/instructor/*`).
+**State:** Backend security & integrity upgrades applied with the original frontend UI preserved.
+- **Server Tests (`npm --prefix server test`):** `21` total — `20 pass`, `1 skip` (`api integration`, requires `TEST_MONGODB_URI`), `0 fail`.
+- **Client Build (`npm --prefix client run build`):** `vite build` succeeds cleanly.
 
 ## Run
 ```powershell
-cd server; copy .env.example .env   # fill MONGODB_URI (Atlas) and JWT_SECRET (32+ chars)
-npm install; npm run seed; npm run dev
+cd learnsphere\server
+copy .env.example .env   # set MONGODB_URI + JWT_SECRET (32+ chars), or ALLOW_INMEMORY_DB=true for dev
+npm install
+npm run dev
 # new terminal
-cd client; npm install; npm run dev   # http://localhost:5173
+cd learnsphere\client
+npm install
+npm run dev   # http://localhost:5173
 ```
-Demo logins (after seed, password = SEED_DEMO_PASSWORD, default `Demo@12345`): student@learnsphere.demo, aarav@learnsphere.demo (instructor), admin@learnsphere.demo.
-Tests: `cd server; npm test` (set `TEST_MONGODB_URI` to a disposable DB to include the integration test).
-LAN testing: set `VITE_LAN=true` in client/.env and add `http://<your-ip>:5173` to `ALLOWED_ORIGINS` in server/.env.
 
-## Gotchas
-- Mongoose 9: pre hooks must not use `next`.
-- Never use `pkill -f` patterns that match your own command line in the sandbox.
-- Paid enrollment intentionally returns 402 until Razorpay lands.
+## Security & Backend Hardening Notes
+- Added `server/.local_db/` and `server/uploads/private/` to `.gitignore`; removed `server/.local_db/` from Git index (`git rm -r --cached`).
+- Gated in-memory MongoDB fallback behind explicit `ALLOW_INMEMORY_DB=true` (non-production).
+- Protected private resumes & instructor certificates under `uploads/private/` behind authenticated `/api/files/private/:folder/:filename`.
+- Disabled simulated paid checkout/subscription bypasses (`402` for non-free plans/courses until a payment gateway webhook is configured).
+- Replaced fabricated monthly admin charts with real MongoDB aggregations, added `/api/admin/system-status`, paginated `/api/admin/users`, `/api/admin/audit-logs`, `/api/admin/reports/csv`, and non-destructive course archiving.
+- Enforced server-side test-case verification on `POST /api/activity/dsa-solve` and labeled Wandbox Java accurately as `Java (OpenJDK 22)`.

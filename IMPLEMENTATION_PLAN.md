@@ -1,16 +1,15 @@
-# LearnSphere — AI-Powered E-Learning Platform Upgrade Plan
+# LearnSphere — Product Transformation Implementation Plan
 
-## 1. Architecture Summary
-Preserves the existing MERN stack (MongoDB/Mongoose, Express.js ESM, React 19 + Redux Toolkit + Vite, Tailwind CSS) while adding 9 integrated learning modules and redesigning the frontend in **Celestial Academy** (`#F0F7FF`, `#FFFFFF`, `#BFDBFE`, `#0284C7`, `#0F766E`, `#0F172A`, zero purple).
+## Confirmed Audit Findings
+1. **Repository & DB**: `server/.local_db/` is untracked in `.gitignore`; `server/src/config/db.js` silently falls back to `mongodb-memory-server` even in production; `/api/health` lacked real DB status.
+2. **Payment Integrity**: `POST /api/me/subscription` and paid checkout routes in `courses.js` simulated paid completions and awarded `+100` XP for plan purchases without payment gateway verification.
+3. **Admin Analytics & Lifecycle**: `server/src/routes/admin.js` returned hardcoded 6-month revenue/enrollment arrays; `instructor.js` allowed direct `published` creation bypassing admin review.
+4. **Progress & Assessment Security**: `progress.js` did not validate `Enrollment` or course-lesson ownership; `POST /api/activity/dsa-solve` awarded `+25` XP without verifying a submitted solution; `executionService.js` labeled `openjdk-jdk-22+36` as `Java 21 (LTS)`.
+5. **Upload Security**: `uploads/` was exposed publicly via `/uploads` without separating private resumes and instructor qualification certificates.
 
-## 2. Implementation Phases
-- **Phase 1 — Foundation:** Env config, database models/indexes, shared activity & XP service (`services/activityService.js`), AI provider service (`services/aiService.js`), isolated code execution service (`services/executionService.js`), SQL sandbox service (`services/sqlService.js`).
-- **Phase 2 — Learning Continuity:** Cross-device video timestamp resume (`/api/progress/*`), Continue Learning hero card, 365-day Learning Activity Heatmap (`/api/activity/*`).
-- **Phase 3 — Programming Practice:** Code Studio (`/api/playground/*` with Monaco Editor + Piston/Judge0), Query Lab (`/api/sql/*` with `sql.js` WebAssembly + 7 datasets + server-side grading), Daily Coding Challenges (`/api/challenges/*` with 30 original problems & hidden tests).
-- **Phase 4 — AI Learning:** AI Personal Tutor (`/api/ai/*` with SSE streaming, Socratic mode, English/Telugu/Hindi), Lecture Intelligence Summarizer (`/api/lessons/:lessonId/summaries`), AI Flashcards & SM-2 Spaced Repetition (`/api/flashcards/*`).
-- **Phase 5 — Personalized Roadmaps:** Adaptive Roadmaps (`/api/roadmaps/*`) with React Flow graph + 11 career paths + catalog course matching.
-- **Phase 6 — Celestial Academy UI:** Complete frontend redesign, 3-column animated Auth Card (from zip), Left-side Video Studio controls (Transcript, Code, Notes, AI, Quiz, Capstone), Profile Photo + "Hi, [Name]" dashboard greeting, expandable sidebar navigation.
-- **Phase 7 — QA & Documentation:** Unit + integration tests, production build, and full documentation suite.
-
-## 3. Database & Security Invariants
-- All user-owned resources scoped by `req.user._id`; hidden coding test cases never leave the server; student code never runs via `eval` or `child_process` on the Express server; student SQL runs against isolated in-memory SQLite (`sql.js`) datasets; AI/execution keys remain server-side.
+## Execution Phases
+- **Phase 1 (Backend & Security)**: Harden `.gitignore`, `db.js`, `upload.js` + private file route, `me.js` & `courses.js` payment/enrollment checks, `admin.js` real aggregations + `AuditLog` + pagination, `instructor.js` `draft -> pending -> published/rejected/archived` workflow, `progress.js`/`learn.js` ownership checks, and `activity.js`/`challenges.js` server-verified DSA execution.
+- **Phase 2 (Design System & Student Workspace)**: Author `DESIGN.md` (**CARBON / SIGNAL** system), build modular workspace shell (`Layout.jsx`, `CommandPalette.jsx`, global Focus Timer), and rebuild `StudentDashboard.jsx` into focused modules under `client/src/features/student-dashboard/`.
+- **Phase 3 & 4 (Instructor & Admin Consoles)**: Rebuild `InstructorDashboard.jsx` (Visual Course Builder with drag-and-drop ordering, Media Library + Drive sync, Student & Assessment grading, real analytics) and `AdminDashboard.jsx` (KPIs, Users pagination + drawer, Approval inbox with private cert viewer, System Status, Audit Logs, CSV export).
+- **Phase 5 & 6 (Auth, Learning Studio & Unified Practice/Revision)**: Redesign Auth & Onboarding pages, enhance `LearningStudio.jsx`, convert `ProctoredQuiz.jsx` to a reliable timed assessment without unnecessary camera/mic access, consolidate `Practice Studio` and `Revision Center`, and wire adaptive roadmaps & dockable AI Tutor.
+- **Phase 7 (Cleanup, Verification & Docs)**: Remove obsolete `Aether`/`Crystal`/`GlassSystem`/`LearnSphere3DOrb` files, run backend tests + production build + browser Unslop audit across viewports, and update `CODE0_EXPERIENCE.md`, `HANDOVER.md`, and `README.md`.

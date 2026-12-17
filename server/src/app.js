@@ -5,8 +5,11 @@ import morgan from 'morgan';
 import cookieParser from 'cookie-parser';
 import { rateLimit } from 'express-rate-limit';
 import { env } from './config/env.js';
+import { getDbStatus } from './config/db.js';
+import { isAiConfigured } from './services/aiService.js';
 import { originGuard, sanitize } from './middleware/security.js';
 import { UPLOAD_DIR } from './middleware/upload.js';
+import filesRoutes from './routes/files.js';
 import { notFound, errorHandler } from './middleware/error.js';
 import authRoutes from './routes/auth.js';
 import courseRoutes from './routes/courses.js';
@@ -34,10 +37,29 @@ export function createApp() {
   app.use(express.json({ limit: '500kb' }));
   app.use(cookieParser());
   if (!env.isProd) app.use(morgan('dev'));
-  app.use('/uploads', express.static(UPLOAD_DIR));
+  app.use('/uploads', (req, res, next) => {
+    if (req.path.startsWith('/private')) {
+      return res.status(403).json({ success: false, message: 'Private documents require authenticated access.' });
+    }
+    return next();
+  }, express.static(UPLOAD_DIR));
   app.use('/api', rateLimit({ windowMs: 60 * 1000, limit: 300, standardHeaders: true, legacyHeaders: false }));
   app.use('/api', originGuard, sanitize);
-  app.get('/api/health', (_req, res) => res.json({ success: true, status: 'ok', brand: 'LearnSphere' }));
+  app.get('/api/health', (_req, res) => {
+    const db = getDbStatus();
+    res.status(db.connected ? 200 : 503).json({
+      success: db.connected,
+      status: db.connected ? 'ok' : 'degraded',
+      brand: 'LearnSphere',
+      db,
+      integrations: {
+        ai: isAiConfigured(),
+        codeExec: env.enableCodeExec,
+        googleOAuth: Boolean(env.googleClientId),
+      },
+    });
+  });
+  app.use('/api/files', filesRoutes);
   app.use('/api/auth', authRoutes);
   app.use('/api/courses', courseRoutes);
   app.use('/api/learn', learnRoutes);

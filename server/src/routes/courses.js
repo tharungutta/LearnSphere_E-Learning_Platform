@@ -154,18 +154,10 @@ router.post('/:idOrSlug/enroll', requireAuth, asyncHandler(async (req, res) => {
     isId ? { _id: idOrSlug, status: 'published' } : { slug: idOrSlug, status: 'published' }
   );
   if (!course) throw new AppError(404, 'Course not found.');
-  const hasPass = req.user.plan === 'pro' || req.user.plan === 'ultra';
-  const paymentMethod = req.body?.paymentMethod;
-  if (course.price > 0 && !hasPass && !paymentMethod) {
-    throw new AppError(402, 'This is a paid course. Add to cart or upgrade to Pro/Ultra.');
+  if (course.price > 0) {
+    throw new AppError(402, 'Paid course enrollment requires verified payment gateway integration. All free courses remain available.');
   }
-  const isPaid = course.price > 0 && !hasPass;
-  await completeEnrollment(
-    req.user._id,
-    course,
-    isPaid ? 'paid' : 'free',
-    hasPass ? `${req.user.plan.toUpperCase()} Plan Pass` : (paymentMethod || 'Free Enrollment')
-  );
+  await completeEnrollment(req.user._id, course, 'free', 'Free Enrollment');
   res.status(201).json({ success: true, courseId: course._id, slug: course.slug });
 }));
 
@@ -173,11 +165,12 @@ router.post('/checkout-cart', requireAuth, asyncHandler(async (req, res) => {
   const ids = Array.isArray(req.body?.courseIds) ? req.body.courseIds.filter((id) => mongoose.isValidObjectId(id)) : [];
   if (!ids.length) throw new AppError(400, 'Your cart is empty.');
   const courses = await Course.find({ _id: { $in: ids }, status: 'published' });
-  const method = String(req.body?.paymentMethod || 'UPI / Card Checkout').slice(0, 40);
-  const hasPass = req.user.plan === 'pro' || req.user.plan === 'ultra';
+  const paidCourses = courses.filter((c) => (c.price || 0) > 0);
+  if (paidCourses.length > 0) {
+    throw new AppError(402, 'Paid checkout is disabled until payment verification is configured. Remove paid courses or enroll in free courses.');
+  }
   for (const c of courses) {
-    const paid = c.price > 0 && !hasPass;
-    await completeEnrollment(req.user._id, c, paid ? 'paid' : 'free', paid ? method : (hasPass ? `${req.user.plan.toUpperCase()} Plan Pass` : 'Free Enrollment'));
+    await completeEnrollment(req.user._id, c, 'free', 'Free Enrollment');
   }
   res.status(201).json({ success: true, enrolledCount: courses.length });
 }));
@@ -186,15 +179,17 @@ router.post('/:id/checkout', requireAuth, asyncHandler(async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) throw new AppError(400, 'Invalid course.');
   const course = await Course.findOne({ _id: req.params.id, status: 'published' });
   if (!course) throw new AppError(404, 'Course not found.');
-  const method = String(req.body?.paymentMethod || 'UPI / Card (Demo)').slice(0, 40);
-  await completeEnrollment(req.user._id, course, course.price > 0 ? 'paid' : 'free', course.price > 0 ? method : 'Free Enrollment');
+  if (course.price > 0) {
+    throw new AppError(402, 'Paid checkout requires live payment verification.');
+  }
+  await completeEnrollment(req.user._id, course, 'free', 'Free Enrollment');
   res.status(201).json({ success: true });
 }));
 
 router.post('/:id/reviews', requireAuth, validate(reviewSchema), asyncHandler(async (req, res) => {
   const enrolled = await Enrollment.exists({ user: req.user._id, course: req.params.id });
   if (!enrolled) throw new AppError(403, 'Enroll in the course before reviewing it.');
-  await Review.findOneAndUpdate({ user: req.user._id, course: req.params.id }, req.body, { upsert: true, new: true, setDefaultsOnInsert: true });
+  await Review.findOneAndUpdate({ user: req.user._id, course: req.params.id }, req.body, { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true });
   const [agg] = await Review.aggregate([{ $match: { course: new mongoose.Types.ObjectId(req.params.id) } },
     { $group: { _id: null, avg: { $avg: '$rating' }, n: { $sum: 1 } } }]);
   await Course.updateOne({ _id: req.params.id }, { ratingAvg: Math.round(agg.avg * 10) / 10, ratingCount: agg.n });

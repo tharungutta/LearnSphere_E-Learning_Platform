@@ -3,8 +3,10 @@ import { rateLimit } from 'express-rate-limit';
 import User from '../models/User.js';
 import Notification from '../models/Notification.js';
 import { env } from '../config/env.js';
+import fs from 'node:fs/promises';
+import path from 'node:path';
 import { validate } from '../middleware/validate.js';
-import { upload } from '../middleware/upload.js';
+import { upload, PRIVATE_UPLOAD_DIR } from '../middleware/upload.js';
 import {
   requireAuth, issueSessionTokens, clearAuthCookies,
   REFRESH_COOKIE, hashRefresh,
@@ -65,6 +67,12 @@ router.post(
 
     const avatarFile = req.files?.avatar?.[0];
     const certFile = req.files?.certificate?.[0];
+    let certUrl = '';
+    if (certFile) {
+      const dest = path.join(PRIVATE_UPLOAD_DIR, 'certs', certFile.filename);
+      await fs.rename(certFile.path, dest);
+      certUrl = `/api/files/private/certs/${certFile.filename}`;
+    }
 
     const user = await User.create({
       name,
@@ -77,7 +85,7 @@ router.post(
       headline,
       bio,
       avatar: avatarFile ? `/uploads/${avatarFile.filename}` : '',
-      certFile: certFile ? `/uploads/${certFile.filename}` : '',
+      certFile: certUrl,
       onboarded: true,
     });
 

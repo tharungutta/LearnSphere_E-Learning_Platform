@@ -146,20 +146,32 @@ router.post('/:courseId/project', validate(projectSubmitSchema), asyncHandler(as
   const course = await Course.findById(courseId);
   if (!course) throw new AppError(404, 'Course not found.');
 
+  const existingProject = await ProjectSubmission.findOne({ user: req.user._id, course: course._id }).lean();
   const submission = await ProjectSubmission.findOneAndUpdate(
     { user: req.user._id, course: course._id },
     {
       repoUrl: req.body.repoUrl,
       liveUrl: req.body.liveUrl || '',
       summary: req.body.summary,
-      status: 'approved',
-      feedback: `Capstone "${course.project?.title || 'Project'}" verified against instructor deliverables.`,
+      status: existingProject?.status === 'approved' ? 'approved' : 'pending',
+      feedback: existingProject?.status === 'approved'
+        ? existingProject.feedback
+        : `Submitted for instructor review (${course.project?.title || 'Project'}).`,
     },
-    { upsert: true, new: true, setDefaultsOnInsert: true },
+    { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true },
   );
 
-  await User.updateOne({ _id: req.user._id }, { $inc: { xp: 75 } });
-  await unlockAchievement(req.user._id, 'project-builder');
+  if (!existingProject) {
+    await User.updateOne({ _id: req.user._id }, { $inc: { xp: 75 } });
+    await unlockAchievement(req.user._id, 'project-builder');
+    await recordLearningActivity({
+      userId: req.user._id,
+      activityType: 'project_submit',
+      sourceId: String(course._id),
+      idempotencyKey: `${req.user._id}:project:${course._id}`,
+      durationSeconds: 300,
+    });
+  }
   const certificate = await issueCertificateIfEligible({ user: req.user, course, progressPercent: enrollment.progressPercent });
 
   res.status(201).json({ success: true, submission, certificate });

@@ -4,7 +4,7 @@ import { AppError } from '../utils/AppError.js';
 export const SUPPORTED_LANGUAGES = [
   { id: 'javascript', label: 'JavaScript (Node 20)', wandbox: 'nodejs-20.17.0', ext: 'js' },
   { id: 'python', label: 'Python 3', wandbox: 'cpython-head', ext: 'py' },
-  { id: 'java', label: 'Java 21 (LTS)', wandbox: 'openjdk-jdk-22+36', ext: 'java' },
+  { id: 'java', label: 'Java (OpenJDK 22)', wandbox: 'openjdk-jdk-22+36', ext: 'java' },
   { id: 'c', label: 'C (GCC)', wandbox: 'gcc-head-c', ext: 'c' },
   { id: 'cpp', label: 'C++ (G++)', wandbox: 'gcc-head', ext: 'cpp' },
 ];

@@ -119,7 +119,7 @@ export default function DSAHubPage() {
       const res = await post('/api/playground/execute', { language: lang, sourceCode: code, stdin });
       setRunOut(res.execution);
       if (res.execution?.status === 'Accepted') {
-        const sync = await post('/api/activity/dsa-solve', { problemId: currentProblem.id, title: currentProblem.title });
+        const sync = await post('/api/activity/dsa-solve', { problemId: currentProblem.id, title: currentProblem.title, language: lang, sourceCode: code });
         if (user) dispatch(setUser({ ...user, xp: sync.xp }));
         dispatch(pushToast({
           type: 'success',

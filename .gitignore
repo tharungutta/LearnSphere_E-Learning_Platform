@@ -6,3 +6,5 @@ dist/
 *.log
 .DS_Store
 coverage/
+server/.local_db/
+server/uploads/private/
