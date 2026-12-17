@@ -46,6 +46,11 @@ const courseSchema = new mongoose.Schema({
   thumbnail: { type: String, default: '' },
   outcomes: [String],
   requirements: [String],
+  resources: [{
+    title: { type: String, required: true },
+    url: { type: String, required: true },
+    fileType: { type: String, default: 'pdf' },
+  }],
   instructor: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
   modules: [moduleSchema],
   quiz: {

@@ -390,6 +390,9 @@ export default function LearningStudio() {
                 {(() => {
                   const allAtts = [];
                   const seenUrls = new Set();
+                  (course.resources || []).forEach((a) => {
+                    if (a?.url && !seenUrls.has(a.url)) { seenUrls.add(a.url); allAtts.push(a); }
+                  });
                   (activeLesson?.attachments || []).forEach((a) => {
                     if (a?.url && !seenUrls.has(a.url)) { seenUrls.add(a.url); allAtts.push(a); }
                   });
@@ -437,6 +440,14 @@ export default function LearningStudio() {
             {leftTab === 'materials' && (
               <div className="space-y-4">
                 <h3 className="font-display font-bold text-sm">Study Materials &amp; Lesson Quiz</h3>
+                {(course.resources || []).map((att, i) => (
+                  <div key={`course-res-${i}`} className="flex items-center justify-between border border-accent/30 bg-accent/5 rounded-xl p-3 text-xs">
+                    <span className="font-semibold text-accent">Full Course Note: {att.title}</span>
+                    <a href={att.url} target="_blank" rel="noreferrer" className="text-accent underline font-semibold">
+                      Download ({att.fileType?.toUpperCase() || 'FILE'})
+                    </a>
+                  </div>
+                ))}
                 {activeLesson?.attachments?.map((att, i) => (
                   <div key={i} className="flex items-center justify-between border border-line rounded-xl p-3 text-xs">
                     <span className="font-semibold">{att.title}</span>

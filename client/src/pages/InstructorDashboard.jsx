@@ -111,10 +111,11 @@ export default function InstructorDashboard() {
       thumbnail: course.thumbnail || '',
       price: course.price ?? 0,
       spokenLanguage: course.spokenLanguage || 'English',
+      resources: structuredClone(course.resources || []),
       modules: mods,
     });
     setNewLesson({ title: `Lesson ${(mods[0]?.lessons?.length || 0) + 1}: `, type: 'gdrive', source: '' });
-    setNewNote({ lessonIndex: 0, title: '', url: '', fileType: 'pdf' });
+    setNewNote({ lessonIndex: -2, title: '', url: '', fileType: 'pdf' });
   }
 
   async function uploadEditPoster(e) {
@@ -198,10 +199,16 @@ export default function InstructorDashboard() {
       return;
     }
     setEditing((prev) => {
+      if (newNote.lessonIndex === -2) {
+        return {
+          ...prev,
+          resources: [...(prev.resources || []), { title: newNote.title.trim(), url: newNote.url.trim(), fileType: newNote.fileType }],
+        };
+      }
       const modules = structuredClone(prev.modules);
       const lessons = modules[0]?.lessons || [];
       if (!lessons.length) {
-        dispatch(pushToast({ type: 'error', message: 'Add at least 1 video lesson before attaching notes.' }));
+        dispatch(pushToast({ type: 'error', message: 'Add at least 1 video lesson or choose Full Course Notes.' }));
         return prev;
       }
       if (newNote.lessonIndex === -1) {
@@ -230,6 +237,7 @@ export default function InstructorDashboard() {
         thumbnail: editing.thumbnail,
         price: Number(editing.price) || 0,
         spokenLanguage: editing.spokenLanguage,
+        resources: editing.resources || [],
         modules: editing.modules,
       });
       dispatch(pushToast({ type: 'success', message: 'Course changes saved!' }));
@@ -342,6 +350,26 @@ export default function InstructorDashboard() {
                         </div>
                       </div>
                     </div>
+                    {editing.resources?.length > 0 && (
+                      <div className="flex flex-wrap gap-2 pt-1">
+                        {editing.resources.map((res, rIdx) => (
+                          <span key={rIdx} className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-accent/30 bg-accent/10 text-accent text-xs font-semibold">
+                            <FileText className="w-3 h-3" /> {res.title}
+                            <button
+                              type="button"
+                              onClick={() => setEditing((prev) => ({
+                                ...prev,
+                                resources: prev.resources.filter((_, i) => i !== rIdx),
+                              }))}
+                              className="hover:text-red-500 ml-1"
+                              title="Remove full course note"
+                            >
+                              <X className="w-3 h-3" />
+                            </button>
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </div>
 
                   {/* Add Another Video Lesson */}
@@ -379,6 +407,26 @@ export default function InstructorDashboard() {
                         </button>
                       </div>
                     </div>
+                    {editing.resources?.length > 0 && (
+                      <div className="flex flex-wrap gap-2 pt-1">
+                        {editing.resources.map((res, rIdx) => (
+                          <span key={rIdx} className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-accent/30 bg-accent/10 text-accent text-xs font-semibold">
+                            <FileText className="w-3 h-3" /> {res.title}
+                            <button
+                              type="button"
+                              onClick={() => setEditing((prev) => ({
+                                ...prev,
+                                resources: prev.resources.filter((_, i) => i !== rIdx),
+                              }))}
+                              className="hover:text-red-500 ml-1"
+                              title="Remove full course note"
+                            >
+                              <X className="w-3 h-3" />
+                            </button>
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </div>
 
                   {/* Add Notes to Lesson(s) */}
@@ -388,8 +436,9 @@ export default function InstructorDashboard() {
                       <select
                         value={newNote.lessonIndex}
                         onChange={(e) => setNewNote({ ...newNote, lessonIndex: Number(e.target.value) })}
-                        className="sm:col-span-3 px-3 py-2 rounded-xl border border-line bg-bg text-xs"
+                        className="sm:col-span-3 px-3 py-2 rounded-xl border border-line bg-bg text-xs font-semibold"
                       >
+                        <option value={-2}>Full Course Notes</option>
                         <option value={-1}>Attach to ALL Lessons</option>
                         {(editing.modules?.[0]?.lessons || []).map((l, idx) => (
                           <option key={idx} value={idx}>{l.title}</option>
@@ -417,6 +466,26 @@ export default function InstructorDashboard() {
                         </button>
                       </div>
                     </div>
+                    {editing.resources?.length > 0 && (
+                      <div className="flex flex-wrap gap-2 pt-1">
+                        {editing.resources.map((res, rIdx) => (
+                          <span key={rIdx} className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-accent/30 bg-accent/10 text-accent text-xs font-semibold">
+                            <FileText className="w-3 h-3" /> {res.title}
+                            <button
+                              type="button"
+                              onClick={() => setEditing((prev) => ({
+                                ...prev,
+                                resources: prev.resources.filter((_, i) => i !== rIdx),
+                              }))}
+                              className="hover:text-red-500 ml-1"
+                              title="Remove full course note"
+                            >
+                              <X className="w-3 h-3" />
+                            </button>
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </div>
 
                   {/* Lesson List Preview */}
@@ -464,6 +533,26 @@ export default function InstructorDashboard() {
                       <h3 className="font-display font-bold text-lg mt-0.5 truncate">{c.title}</h3>
                       <p className="text-xs text-muted mt-1">{c.lessonCount} lessons • ₹{c.price} • {c.enrollmentCount} students</p>
                     </div>
+                    {editing.resources?.length > 0 && (
+                      <div className="flex flex-wrap gap-2 pt-1">
+                        {editing.resources.map((res, rIdx) => (
+                          <span key={rIdx} className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-accent/30 bg-accent/10 text-accent text-xs font-semibold">
+                            <FileText className="w-3 h-3" /> {res.title}
+                            <button
+                              type="button"
+                              onClick={() => setEditing((prev) => ({
+                                ...prev,
+                                resources: prev.resources.filter((_, i) => i !== rIdx),
+                              }))}
+                              className="hover:text-red-500 ml-1"
+                              title="Remove full course note"
+                            >
+                              <X className="w-3 h-3" />
+                            </button>
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </div>
                   <div className="flex items-center gap-1 shrink-0">
                     <button type="button" onClick={() => startEdit(c)} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-line text-xs font-semibold hover:border-accent hover:text-accent">

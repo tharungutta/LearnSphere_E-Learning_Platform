@@ -148,7 +148,7 @@ router.put('/courses/:id', asyncHandler(async (req, res) => {
   const course = await Course.findOne(query);
   if (!course) throw new AppError(404, 'Course not found.');
 
-  const allowed = ['title', 'tagline', 'description', 'category', 'language', 'spokenLanguage', 'level', 'price', 'originalPrice', 'thumbnail', 'outcomes', 'modules', 'quiz', 'project'];
+  const allowed = ['title', 'tagline', 'description', 'category', 'language', 'spokenLanguage', 'level', 'price', 'originalPrice', 'thumbnail', 'outcomes', 'resources', 'modules', 'quiz', 'project'];
   for (const key of allowed) {
     if (req.body[key] !== undefined) course[key] = req.body[key];
   }
