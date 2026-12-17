@@ -3,6 +3,7 @@ import mongoose from 'mongoose';
 import User from '../models/User.js';
 import Course from '../models/Course.js';
 import Enrollment from '../models/Enrollment.js';
+import Activity from '../models/Activity.js';
 import Transaction from '../models/Transaction.js';
 import Inquiry from '../models/Inquiry.js';
 import Notification from '../models/Notification.js';
@@ -25,8 +26,9 @@ router.get('/overview', asyncHandler(async (_req, res) => {
     totalUsers, totalInstructors, totalCourses, publishedCourses,
     totalEnrollments, pendingInstructors, pendingCourses, openInquiries,
     paidTxAgg, monthlyRevenueAgg, monthlyEnrollAgg, categoryAgg,
+    realStudents, enrollByUserAgg, studyByUserAgg,
   ] = await Promise.all([
-    User.countDocuments({ role: 'student' }),
+    User.countDocuments({ role: 'student', email: { $not: /@learnsphere\.demo$/i } }),
     User.countDocuments({ role: 'instructor', status: 'active' }),
     Course.countDocuments({ status: { $ne: 'archived' } }),
     Course.countDocuments({ status: 'published' }),
@@ -54,7 +56,41 @@ router.get('/overview', asyncHandler(async (_req, res) => {
       { $group: { _id: '$category', value: { $sum: '$enrollmentCount' }, courses: { $sum: 1 } } },
       { $sort: { value: -1 } },
     ]),
+    User.find({ role: 'student', email: { $not: /@learnsphere\.demo$/i } })
+      .select('name email status xp plan createdAt updatedAt')
+      .sort('-updatedAt')
+      .limit(50)
+      .lean(),
+    Enrollment.aggregate([
+      { $lookup: { from: 'courses', localField: 'course', foreignField: '_id', as: 'c' } },
+      { $unwind: { path: '$c', preserveNullAndEmptyArrays: true } },
+      { $group: { _id: '$user', count: { $sum: 1 }, courses: { $push: '$c.title' } } },
+    ]),
+    Activity.aggregate([
+      { $group: { _id: '$user', totalSeconds: { $sum: '$seconds' }, lastDay: { $max: '$day' } } },
+    ]),
   ]);
+
+  const enrollMap = new Map(enrollByUserAgg.map((e) => [String(e._id), { count: e.count, courses: (e.courses || []).filter(Boolean) }]));
+  const studyMap = new Map(studyByUserAgg.map((s) => [String(s._id), { minutes: Math.round(((s.totalSeconds || 0) / 60) * 10) / 10, lastDay: s.lastDay || null }]));
+
+  const realLearners = realStudents.map((u) => {
+    const en = enrollMap.get(String(u._id)) || { count: 0, courses: [] };
+    const st = studyMap.get(String(u._id)) || { minutes: 0, lastDay: null };
+    return {
+      _id: u._id,
+      name: u.name,
+      email: u.email,
+      status: u.status,
+      xp: u.xp || 0,
+      enrolledCount: en.count,
+      courseTitles: en.courses,
+      studiedMinutes: st.minutes,
+      lastStudyDay: st.lastDay,
+      joinedAt: u.createdAt,
+      lastActiveAt: u.updatedAt,
+    };
+  });
 
   const totalRevenue = paidTxAgg[0]?.total || 0;
   const monthKeys = Array.from(new Set([
@@ -84,6 +120,7 @@ router.get('/overview', asyncHandler(async (_req, res) => {
       enrollmentSeries: monthKeys.map((m) => enMap.get(m) || 0),
       categories: categoryAgg.map((c) => ({ name: c._id || 'General', value: c.value || c.courses })),
     },
+    realLearners,
   });
 }));
 
@@ -155,14 +192,47 @@ router.get('/users', asyncHandler(async (req, res) => {
 
   const [users, total] = await Promise.all([
     User.find(filter)
-      .select('name email role status plan xp headline specialty createdAt')
+      .select('name email role status plan xp headline specialty createdAt updatedAt')
       .sort('-createdAt')
       .skip((pageNum - 1) * limitNum)
       .limit(limitNum)
       .lean(),
     User.countDocuments(filter),
   ]);
-  res.json({ success: true, users, total, page: pageNum, pages: Math.max(1, Math.ceil(total / limitNum)) });
+
+  const userIds = users.map((u) => u._id);
+  const [enrollAgg, studyAgg] = userIds.length
+    ? await Promise.all([
+        Enrollment.aggregate([
+          { $match: { user: { $in: userIds } } },
+          { $lookup: { from: 'courses', localField: 'course', foreignField: '_id', as: 'c' } },
+          { $unwind: { path: '$c', preserveNullAndEmptyArrays: true } },
+          { $group: { _id: '$user', count: { $sum: 1 }, courses: { $push: '$c.title' } } },
+        ]),
+        Activity.aggregate([
+          { $match: { user: { $in: userIds } } },
+          { $group: { _id: '$user', totalSeconds: { $sum: '$seconds' }, lastDay: { $max: '$day' } } },
+        ]),
+      ])
+    : [[], []];
+
+  const enrollMap = new Map(enrollAgg.map((e) => [String(e._id), { count: e.count, courses: (e.courses || []).filter(Boolean) }]));
+  const studyMap = new Map(studyAgg.map((s) => [String(s._id), { minutes: Math.round(((s.totalSeconds || 0) / 60) * 10) / 10, lastDay: s.lastDay || null }]));
+
+  const enrichedUsers = users.map((u) => {
+    const en = enrollMap.get(String(u._id)) || { count: 0, courses: [] };
+    const st = studyMap.get(String(u._id)) || { minutes: 0, lastDay: null };
+    return {
+      ...u,
+      enrolledCount: en.count,
+      courseTitles: en.courses,
+      studiedMinutes: st.minutes,
+      lastStudyDay: st.lastDay,
+      isDemo: /@learnsphere\.demo$/i.test(u.email || ''),
+    };
+  });
+
+  res.json({ success: true, users: enrichedUsers, total, page: pageNum, pages: Math.max(1, Math.ceil(total / limitNum)) });
 }));
 
 router.patch('/users/:id', asyncHandler(async (req, res) => {

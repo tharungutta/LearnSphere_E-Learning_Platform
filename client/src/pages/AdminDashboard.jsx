@@ -99,9 +99,64 @@ export default function AdminDashboard() {
         </div>
 
         {tab === 'analytics' && (
-          <Suspense fallback={<div className="p-6 text-xs text-muted">Loading analytics charts...</div>}>
-            <AdminAnalyticsChart charts={charts} />
-          </Suspense>
+          <div className="space-y-6">
+            <Suspense fallback={<div className="p-6 text-xs text-muted">Loading analytics charts...</div>}>
+              <AdminAnalyticsChart charts={charts} />
+            </Suspense>
+
+            <SpotlightCard className="p-6 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 className="font-display font-bold text-lg flex items-center gap-2"><Users className="w-5 h-5 text-accent" /> Real Student Activity</h2>
+                  <p className="text-xs text-muted">Registered learners, courses enrolled/bought, and total minutes studied on the platform.</p>
+                </div>
+                <span className="px-3 py-1 rounded-full bg-accent/10 text-accent text-xs font-bold">{(overview.realLearners || []).length} Learners</span>
+              </div>
+
+              {(overview.realLearners || []).length === 0 ? (
+                <p className="text-sm text-muted py-4 text-center">No real student accounts have logged in yet.</p>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead>
+                      <tr className="border-b border-line text-muted uppercase tracking-wider">
+                        <th className="py-2.5 pr-4">Learner</th>
+                        <th className="py-2.5 pr-4">Courses Bought / Enrolled</th>
+                        <th className="py-2.5 pr-4">Minutes Studied</th>
+                        <th className="py-2.5 pr-4">XP</th>
+                        <th className="py-2.5">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-line">
+                      {(overview.realLearners || []).map((l) => (
+                        <tr key={l._id} className="hover:bg-sunken/40">
+                          <td className="py-3 pr-4">
+                            <p className="font-bold text-sm">{l.name}</p>
+                            <p className="text-muted">{l.email}</p>
+                          </td>
+                          <td className="py-3 pr-4">
+                            <span className="font-bold text-accent">{l.enrolledCount}</span> {l.enrolledCount === 1 ? 'course' : 'courses'}
+                            {l.courseTitles?.length > 0 && (
+                              <p className="text-[11px] text-muted truncate max-w-xs" title={l.courseTitles.join(', ')}>
+                                {l.courseTitles.join(', ')}
+                              </p>
+                            )}
+                          </td>
+                          <td className="py-3 pr-4 font-semibold text-teal">{l.studiedMinutes} min</td>
+                          <td className="py-3 pr-4 font-semibold">{l.xp} XP</td>
+                          <td className="py-3">
+                            <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${l.status === 'active' ? 'bg-emerald/15 text-emerald' : 'bg-red-500/15 text-red-500'}`}>
+                              {l.status}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </SpotlightCard>
+          </div>
         )}
 
         {tab === 'instructors' && (
@@ -139,10 +194,16 @@ export default function AdminDashboard() {
         {tab === 'users' && (
           <SpotlightCard className="p-6 space-y-3">
             <h2 className="font-display font-bold text-xl flex items-center gap-2"><Users className="w-5 h-5 text-accent" /> Learners & Accounts</h2>
-            {users.map((u) => (
-              <div key={u._id} className="p-3 rounded-xl border border-line flex items-center justify-between text-xs">
-                <div><p className="font-bold">{u.name} ({u.role})</p><p className="text-muted">{u.email} • {u.plan?.toUpperCase()} • {u.xp} XP</p></div>
-                <button onClick={() => toggleUserStatus(u._id, u.status)} className="px-3 py-1.5 rounded-lg border border-line font-semibold hover:bg-sunken">
+            {users.filter((u) => !u.isDemo).map((u) => (
+              <div key={u._id} className="p-3 rounded-xl border border-line flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                <div>
+                  <p className="font-bold text-sm">{u.name} <span className="text-xs font-normal text-muted">({u.role})</span></p>
+                  <p className="text-muted">{u.email} • {u.enrolledCount || 0} courses • {u.studiedMinutes || 0} min studied • {u.xp || 0} XP</p>
+                  {u.courseTitles?.length > 0 && (
+                    <p className="text-[11px] text-muted mt-0.5 truncate max-w-xl">Enrolled: {u.courseTitles.join(', ')}</p>
+                  )}
+                </div>
+                <button onClick={() => toggleUserStatus(u._id, u.status)} className="px-3 py-1.5 rounded-lg border border-line font-semibold hover:bg-sunken shrink-0">
                   {u.status === 'suspended' ? 'Unblock' : 'Suspend'}
                 </button>
               </div>
