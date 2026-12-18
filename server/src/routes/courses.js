@@ -7,6 +7,7 @@ import Review from '../models/Review.js';
 import User from '../models/User.js';
 import Transaction from '../models/Transaction.js';
 import Notification from '../models/Notification.js';
+import DriveAsset from '../models/DriveAsset.js';
 import { optionalAuth, requireAuth } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
 import { reviewSchema } from '../utils/validators.js';
@@ -91,6 +92,17 @@ router.get('/paths', optionalAuth, asyncHandler(async (req, res) => {
 router.post('/sync-drive', requireAuth, asyncHandler(async (_req, res) => {
   const result = await syncDriveFolders();
   res.json({ success: true, ...result });
+}));
+
+router.get('/drive-asset/:fileId', asyncHandler(async (req, res) => {
+  const asset = await DriveAsset.findOne({ fileId: req.params.fileId }).lean();
+  if (!asset) throw new AppError(404, 'Cached Drive file not found.');
+  const disp = req.query.download === '1' ? 'attachment' : 'inline';
+  const safeName = String(asset.name || 'file').replace(/["\r\n]/g, '_');
+  res.setHeader('Content-Type', asset.mimeType || 'application/octet-stream');
+  res.setHeader('Content-Disposition', `${disp}; filename="${safeName}"`);
+  res.setHeader('Cache-Control', 'public, max-age=86400');
+  res.send(asset.data || Buffer.from(asset.textContent || '', 'utf8'));
 }));
 
 router.get('/:slug', optionalAuth, asyncHandler(async (req, res) => {

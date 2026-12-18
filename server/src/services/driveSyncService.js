@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import Course from '../models/Course.js';
 import User from '../models/User.js';
+import DriveAsset from '../models/DriveAsset.js';
 import { getQuizBank } from '../scripts/quizBank.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -13,13 +14,42 @@ const DRIVE_SOURCES = {
     recSQL: '1bAGyhY4eref32ugS_8I2AjCnf4AaPiyR',
     recAdvJava: '1oywYm9SiRxREpMWKT3rXrYPdjCQuai3u',
     notesSQL: '1eNpP9nWHx6HqvCfdhybrglGURtEzNkqv',
+    notesAdvJava: '1PjwWL_KLVeMjRQnN_DwYZB79lk8Q9NeW',
     exSQL: '1UIi3Ln6pbxbNiUs55N3awIHq6JFFm2-o',
     exCoreJava: '1woEic-7-E8sDpiPS5who8YkvpGIbqolu',
+    exAdvJava: '1kKJ56SShTqZBdmALxLcyvBPF5QLROdGL',
   },
   frontend: {
     root: '1Q3_rcxBGD00PixrzJ4DHYTHjqno1wAbU',
   },
 };
+
+function guessMime(filename = '') {
+  const ext = filename.split('.').pop()?.toLowerCase() || '';
+  const map = {
+    txt: 'text/plain; charset=utf-8',
+    md: 'text/markdown; charset=utf-8',
+    sql: 'text/plain; charset=utf-8',
+    java: 'text/plain; charset=utf-8',
+    js: 'text/javascript; charset=utf-8',
+    html: 'text/html; charset=utf-8',
+    css: 'text/css; charset=utf-8',
+    xml: 'application/xml; charset=utf-8',
+    json: 'application/json; charset=utf-8',
+    properties: 'text/plain; charset=utf-8',
+    png: 'image/png',
+    jpg: 'image/jpeg',
+    jpeg: 'image/jpeg',
+    pdf: 'application/pdf',
+    doc: 'application/msword',
+    docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  };
+  return map[ext] || 'application/octet-stream';
+}
+
+function isTextFilename(filename = '') {
+  return /\.(txt|md|sql|java|js|html|css|xml|json|properties|csv|yml|yaml)$/i.test(filename);
+}
 
 export async function listDriveFolder(folderId) {
   const res = await fetch(`https://drive.google.com/embeddedfolderview?id=${folderId}#list`);
@@ -48,7 +78,17 @@ function extractDateKey(title) {
   return title;
 }
 
-async function cacheDriveFile(fileId, subdir, filename, isText = true) {
+async function cacheDriveFile(fileId, subdir, filename, isText = isTextFilename(filename)) {
+  try {
+    const dbAsset = await DriveAsset.findOne({ fileId }).select('fileId name textContent').lean();
+    if (dbAsset) {
+      return {
+        url: `/api/courses/drive-asset/${fileId}`,
+        preview: isText ? (dbAsset.textContent || '').slice(0, 1800) : '',
+      };
+    }
+  } catch {}
+
   const dir = path.resolve(__dirname, '../../uploads', subdir);
   await fs.mkdir(dir, { recursive: true });
   const safe = filename.replace(/[^a-zA-Z0-9._-]+/g, '-');
@@ -58,28 +98,103 @@ async function cacheDriveFile(fileId, subdir, filename, isText = true) {
       const existing = await fs.readFile(target);
       return {
         url: `/uploads/${subdir}/${safe}`,
-        preview: isText ? existing.toString('utf8').slice(0, 1200) : '',
+        preview: isText ? existing.toString('utf8').slice(0, 1800) : '',
       };
     } catch {
       return null;
     }
   };
-  const alreadyCached = await cachedResult();
-  if (alreadyCached) return alreadyCached;
   try {
     const res = await fetch(`https://drive.google.com/uc?export=download&id=${fileId}`, { redirect: 'follow' });
     if (!res.ok) return await cachedResult();
     const buf = Buffer.from(await res.arrayBuffer());
     const head = buf.slice(0, 32).toString('utf8');
     if (head.startsWith('<!DOCTYPE html') || head.startsWith('<html')) return await cachedResult();
-    await fs.writeFile(target, buf);
+    await fs.writeFile(target, buf).catch(() => {});
+    const textContent = isText ? buf.toString('utf8').slice(0, 50000) : '';
+    await DriveAsset.findOneAndUpdate(
+      { fileId },
+      { fileId, name: filename, mimeType: guessMime(filename), data: buf, textContent, size: buf.length },
+      { upsert: true }
+    ).catch(() => {});
     return {
-      url: `/uploads/${subdir}/${safe}`,
-      preview: isText ? buf.toString('utf8').slice(0, 1200) : '',
+      url: `/api/courses/drive-asset/${fileId}`,
+      preview: isText ? textContent.slice(0, 1800) : '',
     };
   } catch {
     return await cachedResult();
   }
+}
+
+async function listDriveFolderTyped(folderId) {
+  const res = await fetch(`https://drive.google.com/embeddedfolderview?id=${folderId}#list`);
+  if (!res.ok) throw new Error(`Drive HTTP ${res.status}`);
+  const html = await res.text();
+  const re = /href="https:\/\/drive\.google\.com\/(?:drive\/folders\/|file\/d\/|open\?id=)([a-zA-Z0-9_-]+)[^"]*"[^>]*>[\s\S]*?<div class="flip-entry-title">([^<]+)<\/div>/g;
+  const items = [];
+  const seen = new Set();
+  for (const m of html.matchAll(re)) {
+    const id = m[1];
+    const title = m[2].replace(/&amp;/g, '&').trim();
+    const isFolder = m[0].includes('/drive/folders/');
+    if (!seen.has(id)) {
+      seen.add(id);
+      items.push({ id, title, isFolder });
+    }
+  }
+  return items;
+}
+
+async function cacheExampleFolder(folderId, folderTitle, subdir, maxFiles = 10, depth = 0) {
+  const files = [];
+  try {
+    const entries = await listDriveFolderTyped(folderId);
+    for (const entry of entries) {
+      if (files.length >= maxFiles) break;
+      if (/^(target|bin|build|node_modules|\.git|\.settings|\.idea)$/i.test(entry.title)) continue;
+      if (entry.isFolder) {
+        if (depth < 3) {
+          const nested = await cacheExampleFolder(entry.id, `${folderTitle}/${entry.title}`, subdir, maxFiles - files.length, depth + 1);
+          files.push(...nested);
+        }
+      } else if (isTextFilename(entry.title) || /\.(png|jpg|jpeg|pdf)$/i.test(entry.title)) {
+        const dl = await cacheDriveFile(entry.id, subdir, `${folderTitle}-${entry.title}`, isTextFilename(entry.title));
+        if (dl?.url) {
+          files.push({
+            title: `${folderTitle} / ${entry.title}`,
+            url: dl.url,
+            fileType: entry.title.split('.').pop()?.toLowerCase() || 'txt',
+            preview: dl.preview || '',
+          });
+        }
+      }
+    }
+  } catch {}
+  return files;
+}
+
+function extractDayNumber(title = '') {
+  const m = title.match(/(?:day|app|session|part|ex)[-_ ]*0*(\d+)/i);
+  if (m) return parseInt(m[1], 10);
+  return null;
+}
+
+function matchExamplesForLesson(lessonIdx, examplesByDay) {
+  const dayNum = lessonIdx + 1;
+  if (examplesByDay.has(dayNum)) {
+    return examplesByDay.get(dayNum).map((ex) => ({ ...ex, labelPrefix: `Day ${dayNum} Example` }));
+  }
+  const days = Array.from(examplesByDay.keys()).sort((a, b) => a - b);
+  const prevDay = [...days].reverse().find((d) => d < dayNum);
+  const nextDay = days.find((d) => d > dayNum);
+  const fallback = [];
+  if (prevDay !== undefined) {
+    fallback.push(...examplesByDay.get(prevDay).map((ex) => ({ ...ex, labelPrefix: `Previous Day (${prevDay}) Example` })));
+  }
+  if (nextDay !== undefined) {
+    fallback.push(...examplesByDay.get(nextDay).map((ex) => ({ ...ex, labelPrefix: `Next Day (${nextDay}) Example` })));
+  }
+  return fallback;
 }
 
 let lastSyncAt = 0;
@@ -211,47 +326,105 @@ export async function syncDriveFolders() {
 
   // 2. Sync Folder 1: Arvind Kumar Core Java, SQL & Advance Java (latest uploads)
   try {
-    const [recCore, recSql, recAdv, notesSql, exSql, exCore] = await Promise.all([
+    const [recCore, recSql, recAdv, notesSql, notesAdv, exSql, exCore, exAdv] = await Promise.all([
       listDriveFolder(DRIVE_SOURCES.arvind.recCoreJava),
       listDriveFolder(DRIVE_SOURCES.arvind.recSQL),
       listDriveFolder(DRIVE_SOURCES.arvind.recAdvJava),
       listDriveFolder(DRIVE_SOURCES.arvind.notesSQL),
+      listDriveFolder(DRIVE_SOURCES.arvind.notesAdvJava),
       listDriveFolder(DRIVE_SOURCES.arvind.exSQL),
       listDriveFolder(DRIVE_SOURCES.arvind.exCoreJava),
+      listDriveFolder(DRIVE_SOURCES.arvind.exAdvJava),
     ]);
 
     const sortDate = (arr) => [...arr].sort((a, b) => extractDateKey(a.title).localeCompare(extractDateKey(b.title)));
     const coreSorted = sortDate(recCore);
     const sqlSorted = sortDate(recSql);
     const advSorted = sortDate(recAdv);
-    const exCoreSorted = [...exCore].sort((a, b) => a.title.localeCompare(b.title));
 
-    const cachedNotes = [];
+    // Course-wide Classroom Notes (SQL + Advance Java) cached lifelong in MongoDB
+    const cachedSqlNotes = [];
     for (const n of notesSql) {
-      const dl = await cacheDriveFile(n.id, 'arvind', `note-${n.title}`, true);
-      cachedNotes.push({ ...n, url: dl?.url || `https://drive.google.com/file/d/${n.id}/view`, preview: dl?.preview || '' });
+      const dl = await cacheDriveFile(n.id, 'arvind', `sql-note-${n.title}`, isTextFilename(n.title));
+      cachedSqlNotes.push({
+        title: `Classroom Note: ${n.title}`,
+        url: dl?.url || `https://drive.google.com/file/d/${n.id}/view`,
+        fileType: n.title.split('.').pop()?.toLowerCase() || 'txt',
+        preview: dl?.preview || '',
+      });
     }
-    const cachedEx = [];
-    for (const ex of exSql) {
-      const dl = await cacheDriveFile(ex.id, 'arvind', `sql-${ex.title}`, true);
-      cachedEx.push({ ...ex, url: dl?.url || `https://drive.google.com/file/d/${ex.id}/view`, preview: dl?.preview || '' });
+
+    const cachedAdvNotes = [];
+    for (const n of notesAdv) {
+      const dl = await cacheDriveFile(n.id, 'arvind', `adv-note-${n.title}`, isTextFilename(n.title));
+      cachedAdvNotes.push({
+        title: `Classroom Note: ${n.title}`,
+        url: dl?.url || `https://drive.google.com/file/d/${n.id}/view`,
+        fileType: n.title.split('.').pop()?.toLowerCase() || 'txt',
+        preview: dl?.preview || '',
+      });
+    }
+
+    // Classroom Examples indexed by day number (for date/day matching + prev/next fallback)
+    const sqlExByDay = new Map();
+    for (let i = 0; i < exSql.length; i++) {
+      const ex = exSql[i];
+      const day = extractDayNumber(ex.title) || (i + 1);
+      const dl = await cacheDriveFile(ex.id, 'arvind', `sql-${ex.title}`, isTextFilename(ex.title));
+      const item = { title: ex.title, url: dl?.url || `https://drive.google.com/file/d/${ex.id}/view`, fileType: 'sql', preview: dl?.preview || '' };
+      if (!sqlExByDay.has(day)) sqlExByDay.set(day, []);
+      sqlExByDay.get(day).push(item);
+    }
+
+    const exCoreSorted = [...exCore].sort((a, b) => a.title.localeCompare(b.title));
+    const coreExByDay = new Map();
+    for (let i = 0; i < exCoreSorted.length; i++) {
+      const ex = exCoreSorted[i];
+      const day = extractDayNumber(ex.title) || (i + 1);
+      const files = await cacheExampleFolder(ex.id, ex.title, 'arvind-core', 8);
+      const items = files.length
+        ? files
+        : [{ title: ex.title, url: `https://drive.google.com/drive/folders/${ex.id}`, fileType: 'java', preview: '' }];
+      if (!coreExByDay.has(day)) coreExByDay.set(day, []);
+      coreExByDay.get(day).push(...items);
+    }
+
+    const exAdvSorted = [...exAdv].sort((a, b) => a.title.localeCompare(b.title));
+    const advExByDay = new Map();
+    for (let i = 0; i < exAdvSorted.length; i++) {
+      const ex = exAdvSorted[i];
+      const day = extractDayNumber(ex.title) || (i + 1);
+      const files = await cacheExampleFolder(ex.id, ex.title, 'arvind-adv', 10);
+      const items = files.length
+        ? files
+        : [{ title: ex.title, url: `https://drive.google.com/drive/folders/${ex.id}`, fileType: 'java', preview: '' }];
+      if (!advExByDay.has(day)) advExByDay.set(day, []);
+      advExByDay.get(day).push(...items);
     }
 
     if (coreSorted.length > 0) {
       const existingCore = await Course.findOne({ slug: 'core-java-gutta-tharun-arvind-kumar' }).lean();
       const coreLessons = mergeLessonsPreserveExisting(
         existingCore?.modules?.[0]?.lessons || [],
-        coreSorted.map((r, idx) => ({
-          title: `Lesson ${idx + 1}: ${r.title.replace(/^Core Java Training Session \| CDG-HYD-JFS-059 \| /, '')}`,
-          type: 'gdrive',
-          source: r.id,
-          isFreePreview: idx < 2,
-          summary: `Core Java classroom recording (${extractDateKey(r.title)})`,
-          transcript: `[Core Java — ${extractDateKey(r.title)}]\n• Drive ID: ${r.id}`,
-          attachments: exCoreSorted[idx]
-            ? [{ title: `Classroom Example: ${exCoreSorted[idx].title}`, url: `https://drive.google.com/drive/folders/${exCoreSorted[idx].id}`, fileType: 'java' }]
-            : [],
-        }))
+        coreSorted.map((r, idx) => {
+          const matchedEx = matchExamplesForLesson(idx, coreExByDay);
+          const attachments = matchedEx.map((ex) => ({
+            title: `${ex.labelPrefix}: ${ex.title}`,
+            url: ex.url,
+            fileType: ex.fileType,
+          }));
+          const exPreviews = matchedEx.filter((ex) => ex.preview).slice(0, 3)
+            .map((ex) => `=== ${ex.labelPrefix}: ${ex.title} ===\n${ex.preview}`).join('\n\n');
+          return {
+            title: `Lesson ${idx + 1}: ${r.title.replace(/^Core Java Training Session \| CDG-HYD-JFS-059 \| /, '')}`,
+            type: 'gdrive',
+            source: r.id,
+            isFreePreview: idx < 2,
+            summary: `Core Java classroom recording (${extractDateKey(r.title)})`,
+            transcript: exPreviews || `[Core Java — ${extractDateKey(r.title)}]\n• Drive ID: ${r.id}`,
+            attachments,
+          };
+        })
       );
       await Course.updateOne(
         { slug: 'core-java-gutta-tharun-arvind-kumar' },
@@ -271,18 +444,20 @@ export async function syncDriveFolders() {
       const sqlLessons = mergeLessonsPreserveExisting(
         existingSql?.modules?.[0]?.lessons || [],
         sqlSorted.map((r, idx) => {
-          const note = cachedNotes[idx];
-          const ex = cachedEx[idx];
-          const attachments = [];
-          if (note) attachments.push({ title: `Note: ${note.title}`, url: note.url, fileType: 'txt' });
-          if (ex) attachments.push({ title: `SQL Code: ${ex.title}`, url: ex.url, fileType: 'sql' });
+          const matchedEx = matchExamplesForLesson(idx, sqlExByDay);
+          const attachments = [
+            ...cachedSqlNotes.map((n) => ({ title: n.title, url: n.url, fileType: n.fileType })),
+            ...matchedEx.map((ex) => ({ title: `${ex.labelPrefix}: ${ex.title}`, url: ex.url, fileType: ex.fileType })),
+          ];
+          const exPreviews = matchedEx.filter((ex) => ex.preview).map((ex) => `=== ${ex.labelPrefix}: ${ex.title} ===\n${ex.preview}`).join('\n\n');
+          const notePreviews = cachedSqlNotes.filter((n) => n.preview).slice(0, 2).map((n) => `=== ${n.title} ===\n${n.preview}`).join('\n\n');
           return {
             title: `Lesson ${idx + 1}: ${r.title.replace(/^SQL Training Session \| CDG-HYD-JFS-059 \| /, '')}`,
             type: 'gdrive',
             source: r.id,
             isFreePreview: idx < 2,
             summary: `SQL classroom recording (${extractDateKey(r.title)})`,
-            transcript: `${note?.preview ? `=== CLASSROOM NOTE (${note.title}) ===\n${note.preview}\n\n` : ''}${ex?.preview ? `=== CLASSROOM SQL CODE (${ex.title}) ===\n${ex.preview}` : `[SQL — ${extractDateKey(r.title)}]`}`,
+            transcript: [exPreviews, notePreviews].filter(Boolean).join('\n\n') || `[SQL — ${extractDateKey(r.title)}]`,
             attachments,
           };
         })
@@ -292,7 +467,8 @@ export async function syncDriveFolders() {
         {
           $set: {
             lessonCount: sqlLessons.length,
-            youtubeViews: `${sqlLessons.length} Recordings • ${cachedNotes.length} Notes • ${cachedEx.length} SQL Files`,
+            youtubeViews: `${sqlLessons.length} Recordings • ${cachedSqlNotes.length} Notes • ${exSql.length} SQL Files`,
+            resources: cachedSqlNotes.map((n) => ({ title: n.title, url: n.url, fileType: n.fileType })),
             modules: [{ title: 'SQL — Gutta Tharun > Arvind Kumar', lessons: sqlLessons }],
           },
         }
@@ -304,21 +480,32 @@ export async function syncDriveFolders() {
       const existingAdv = await Course.findOne({ slug: 'advance-java-gutta-tharun-arvind-kumar' }).lean();
       const advLessons = mergeLessonsPreserveExisting(
         existingAdv?.modules?.[0]?.lessons || [],
-        advSorted.map((r, idx) => ({
-          title: `Lesson ${idx + 1}: ${r.title.replace(/^Advanced Java Training Session \| CDG-HYD-JFS-059 \| /, '')}`,
-          type: 'gdrive',
-          source: r.id,
-          isFreePreview: true,
-          summary: `Advance Java classroom recording (${extractDateKey(r.title)})`,
-          transcript: `[Advance Java — ${extractDateKey(r.title)}]\n• Drive ID: ${r.id}`,
-        }))
+        advSorted.map((r, idx) => {
+          const matchedEx = matchExamplesForLesson(idx, advExByDay);
+          const attachments = [
+            ...cachedAdvNotes.map((n) => ({ title: n.title, url: n.url, fileType: n.fileType })),
+            ...matchedEx.map((ex) => ({ title: `${ex.labelPrefix}: ${ex.title}`, url: ex.url, fileType: ex.fileType })),
+          ];
+          const exPreviews = matchedEx.filter((ex) => ex.preview).slice(0, 3).map((ex) => `=== ${ex.labelPrefix}: ${ex.title} ===\n${ex.preview}`).join('\n\n');
+          const notePreviews = cachedAdvNotes.filter((n) => n.preview).slice(0, 2).map((n) => `=== ${n.title} ===\n${n.preview}`).join('\n\n');
+          return {
+            title: `Lesson ${idx + 1}: ${r.title.replace(/^Advanced Java Training Session \| CDG-HYD-JFS-059 \| /, '')}`,
+            type: 'gdrive',
+            source: r.id,
+            isFreePreview: true,
+            summary: `Advance Java classroom recording (${extractDateKey(r.title)})`,
+            transcript: [exPreviews, notePreviews].filter(Boolean).join('\n\n') || `[Advance Java — ${extractDateKey(r.title)}]\n• Drive ID: ${r.id}`,
+            attachments,
+          };
+        })
       );
       await Course.updateOne(
         { slug: 'advance-java-gutta-tharun-arvind-kumar' },
         {
           $set: {
             lessonCount: advLessons.length,
-            youtubeViews: `${advLessons.length} Recordings • Auto-Synced`,
+            youtubeViews: `${advLessons.length} Recordings • ${cachedAdvNotes.length} Notes • ${exAdvSorted.length} Examples`,
+            resources: cachedAdvNotes.map((n) => ({ title: n.title, url: n.url, fileType: n.fileType })),
             modules: [{ title: 'Advance Java — Gutta Tharun > Arvind Kumar', lessons: advLessons }],
           },
         }

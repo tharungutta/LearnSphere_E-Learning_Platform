@@ -44,7 +44,9 @@ export default function LearningStudio() {
   const [videoQ, setVideoQ] = useState('');
   const [videoAns, setVideoAns] = useState(null);
   const [askingVideo, setAskingVideo] = useState(false);
-  const [leftTab, setLeftTab] = useState('transcript');
+  const [leftTab, setLeftTab] = useState('notes');
+  const [previewItem, setPreviewItem] = useState(null);
+  const [previewBody, setPreviewBody] = useState('');
   const [noteText, setNoteText] = useState('');
   const [notes, setNotes] = useState([]);
   const [discussions, setDiscussions] = useState([]);
@@ -277,13 +279,47 @@ export default function LearningStudio() {
   }
 
   const LEFT_NAV = [
+    { id: 'notes', label: 'Notes & Examples', icon: FileText },
     { id: 'transcript', label: 'Transcript & AI Summary', icon: Sparkles },
     { id: 'code', label: 'Code Sandbox', icon: Code2 },
-    { id: 'notes', label: 'Notes', icon: FileText },
     { id: 'materials', label: 'PDFs & Quiz', icon: Download },
     { id: 'discuss', label: 'Q&A', icon: MessageSquare },
     { id: 'capstone', label: 'Capstone', icon: FolderGit2 },
   ];
+
+  const resolveAssetUrl = (url = '') => {
+    if (!url) return '#';
+    if (url.startsWith('/api/') || url.startsWith('/uploads/')) {
+      const apiBase = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
+      return `${apiBase}${url}`;
+    }
+    return url;
+  };
+
+  async function openInlinePreview(att) {
+    if (previewItem?.url === att.url) {
+      setPreviewItem(null);
+      setPreviewBody('');
+      return;
+    }
+    setPreviewItem(att);
+    const fullUrl = resolveAssetUrl(att.url);
+    if (/\.(png|jpg|jpeg)$/i.test(att.title || '') || ['png', 'jpg', 'jpeg'].includes(att.fileType)) {
+      setPreviewBody('__IMAGE__');
+      return;
+    }
+    if (att.url?.startsWith('/api/courses/drive-asset/') || att.url?.startsWith('/uploads/')) {
+      try {
+        const res = await fetch(fullUrl);
+        if (res.ok) {
+          const txt = await res.text();
+          setPreviewBody(txt.slice(0, 12000));
+          return;
+        }
+      } catch {}
+    }
+    setPreviewBody('');
+  }
 
   return (
     <Layout hideFooter fullWidth workspace="student">
@@ -399,41 +435,88 @@ export default function LearningStudio() {
             {leftTab === 'notes' && (
               <div className="space-y-4">
                 {(() => {
-                  const allAtts = [];
-                  const seenUrls = new Set();
+                  const courseNotes = [];
+                  const lessonExamples = [];
+                  const seen = new Set();
                   (course.resources || []).forEach((a) => {
-                    if (a?.url && !seenUrls.has(a.url)) { seenUrls.add(a.url); allAtts.push(a); }
+                    if (a?.url && !seen.has(a.url)) { seen.add(a.url); courseNotes.push(a); }
                   });
                   (activeLesson?.attachments || []).forEach((a) => {
-                    if (a?.url && !seenUrls.has(a.url)) { seenUrls.add(a.url); allAtts.push(a); }
+                    if (!a?.url || seen.has(a.url)) return;
+                    seen.add(a.url);
+                    if (/^Classroom Note:/i.test(a.title || '')) courseNotes.push(a);
+                    else lessonExamples.push(a);
                   });
-                  course.modules?.flatMap((m) => m.lessons || []).forEach((l) => {
-                    (l.attachments || []).forEach((a) => {
-                      if (a?.url && !seenUrls.has(a.url)) { seenUrls.add(a.url); allAtts.push(a); }
-                    });
-                  });
-                  return allAtts.length > 0 ? (
-                    <div className="space-y-2">
-                      <p className="text-[11px] font-bold uppercase tracking-wider text-accent">
-                        Course Classroom Notes &amp; Code ({allAtts.length})
-                      </p>
-                      <div className="space-y-1.5 max-h-56 overflow-y-auto pr-1">
-                        {allAtts.map((att, idx) => (
-                          <div key={idx} className="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-line bg-sunken/50 text-xs">
-                            <span className="font-semibold truncate">{att.title}</span>
-                            <a href={att.url} target="_blank" rel="noreferrer" className="px-2.5 py-1 rounded-lg bg-accent text-white text-[11px] font-bold shrink-0">
-                              Open / Download
-                            </a>
+                  return (
+                    <>
+                      {courseNotes.length > 0 && (
+                        <div className="space-y-2">
+                          <p className="text-[11px] font-bold uppercase tracking-wider text-accent">
+                            Classroom Notes ({courseNotes.length})
+                          </p>
+                          <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
+                            {courseNotes.map((att, idx) => (
+                              <div key={`cn-${idx}`} className="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-accent/25 bg-accent/5 text-xs">
+                                <span className="font-semibold truncate">{att.title}</span>
+                                <div className="flex items-center gap-1.5 shrink-0">
+                                  <button type="button" onClick={() => openInlinePreview(att)} className="px-2 py-1 rounded-lg border border-line bg-raised text-[11px] font-semibold hover:bg-sunken">
+                                    {previewItem?.url === att.url ? 'Hide' : 'View'}
+                                  </button>
+                                  <a href={`${resolveAssetUrl(att.url)}${att.url?.includes('/drive-asset/') ? '?download=1' : ''}`} target="_blank" rel="noreferrer" className="px-2.5 py-1 rounded-lg bg-accent text-white text-[11px] font-bold">
+                                    Download
+                                  </a>
+                                </div>
+                              </div>
+                            ))}
                           </div>
-                        ))}
-                      </div>
-                    </div>
-                  ) : null;
+                        </div>
+                      )}
+
+                      {lessonExamples.length > 0 && (
+                        <div className="space-y-2">
+                          <p className="text-[11px] font-bold uppercase tracking-wider text-teal">
+                            Classroom Examples for This Lesson ({lessonExamples.length})
+                          </p>
+                          <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
+                            {lessonExamples.map((att, idx) => (
+                              <div key={`ex-${idx}`} className="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-line bg-sunken/50 text-xs">
+                                <span className="font-semibold truncate">{att.title}</span>
+                                <div className="flex items-center gap-1.5 shrink-0">
+                                  <button type="button" onClick={() => openInlinePreview(att)} className="px-2 py-1 rounded-lg border border-line bg-raised text-[11px] font-semibold hover:bg-sunken">
+                                    {previewItem?.url === att.url ? 'Hide' : 'View'}
+                                  </button>
+                                  <a href={`${resolveAssetUrl(att.url)}${att.url?.includes('/drive-asset/') ? '?download=1' : ''}`} target="_blank" rel="noreferrer" className="px-2.5 py-1 rounded-lg bg-teal text-white text-[11px] font-bold">
+                                    Download
+                                  </a>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {previewItem && (
+                        <div className="p-3 rounded-xl border border-accent/30 bg-sunken/80 space-y-2">
+                          <div className="flex items-center justify-between text-xs">
+                            <span className="font-bold text-accent truncate">{previewItem.title}</span>
+                            <button type="button" onClick={() => { setPreviewItem(null); setPreviewBody(''); }} className="text-[11px] text-muted hover:text-ink">Close</button>
+                          </div>
+                          {previewBody === '__IMAGE__' ? (
+                            <img src={resolveAssetUrl(previewItem.url)} alt={previewItem.title} className="max-h-72 rounded-lg border border-line object-contain bg-white" />
+                          ) : previewBody ? (
+                            <pre className="p-2.5 rounded-lg bg-raised border border-line text-[11px] font-mono whitespace-pre-wrap max-h-60 overflow-y-auto">{previewBody}</pre>
+                          ) : (
+                            <a href={resolveAssetUrl(previewItem.url)} target="_blank" rel="noreferrer" className="text-xs text-accent underline">Open file in new tab →</a>
+                          )}
+                        </div>
+                      )}
+                    </>
+                  );
                 })()}
 
                 {activeLesson?.transcript && (
                   <div className="space-y-1.5">
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-teal">Archived Lesson Notes</p>
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-teal">Archived Lesson Notes &amp; Code</p>
                     <pre className="p-3 rounded-xl bg-sunken/60 border border-line text-[11px] font-mono whitespace-pre-wrap max-h-44 overflow-y-auto">
                       {activeLesson.transcript}
                     </pre>
