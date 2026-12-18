@@ -43,8 +43,8 @@ router.post('/register', limiter, validate(registerSchema), asyncHandler(async (
     status: role === 'instructor' ? 'pending' : 'active',
   });
   await ensureWelcomeNotification(user._id);
-  await issueSessionTokens(res, user);
-  res.status(201).json({ success: true, user: user.toPublic() });
+  const token = await issueSessionTokens(res, user);
+  res.status(201).json({ success: true, token, user: user.toPublic() });
 }));
 
 router.post(
@@ -96,8 +96,8 @@ router.post(
       body: 'Our admin team is reviewing your qualification certificate. Publishing unlocks upon approval.',
     });
 
-    await issueSessionTokens(res, user);
-    res.status(201).json({ success: true, user: user.toPublic() });
+    const token = await issueSessionTokens(res, user);
+    res.status(201).json({ success: true, token, user: user.toPublic() });
   })
 );
 
@@ -109,8 +109,8 @@ router.post('/login', limiter, validate(loginSchema), asyncHandler(async (req, r
   if (req.body.expectedRole && user.role !== req.body.expectedRole) {
     throw new AppError(403, `This portal is for ${req.body.expectedRole}s. Please use the ${user.role} login page.`);
   }
-  await issueSessionTokens(res, user);
-  res.json({ success: true, user: user.toPublic() });
+  const token = await issueSessionTokens(res, user);
+  res.json({ success: true, token, user: user.toPublic() });
 }));
 
 router.post('/refresh', asyncHandler(async (req, res) => {
@@ -126,8 +126,8 @@ router.post('/refresh', asyncHandler(async (req, res) => {
     throw new AppError(401, 'Session expired. Please sign in again.');
   }
   user.refreshTokens = user.refreshTokens.filter((t) => t.tokenHash !== tokenHash);
-  await issueSessionTokens(res, user);
-  res.json({ success: true, user: user.toPublic() });
+  const token = await issueSessionTokens(res, user);
+  res.json({ success: true, token, user: user.toPublic() });
 }));
 
 router.get('/google/config', (_req, res) => {
@@ -176,8 +176,8 @@ router.post('/google', limiter, validate(googleAuthSchema), asyncHandler(async (
     await user.save();
   }
   if (isNew) await ensureWelcomeNotification(user._id);
-  await issueSessionTokens(res, user);
-  res.json({ success: true, user: user.toPublic() });
+  const token = await issueSessionTokens(res, user);
+  res.json({ success: true, token, user: user.toPublic() });
 }));
 
 router.post('/logout', asyncHandler(async (req, res) => {

@@ -1,4 +1,15 @@
 const BASE = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
+const TOKEN_KEY = 'ls_access_token';
+
+function getStoredToken() {
+  try { return localStorage.getItem(TOKEN_KEY) || ''; } catch { return ''; }
+}
+function setStoredToken(token) {
+  try {
+    if (token) localStorage.setItem(TOKEN_KEY, token);
+    else localStorage.removeItem(TOKEN_KEY);
+  } catch {}
+}
 
 let refreshPromise = null;
 
@@ -7,6 +18,12 @@ async function tryRefresh() {
     refreshPromise = fetch(`${BASE}/api/auth/refresh`, {
       method: 'POST',
       credentials: 'include',
+    }).then(async (res) => {
+      if (res.ok) {
+        const d = await res.json().catch(() => ({}));
+        if (d.token) setStoredToken(d.token);
+      }
+      return res;
     }).finally(() => {
       refreshPromise = null;
     });
@@ -18,12 +35,14 @@ async function tryRefresh() {
 export async function api(path, opts = {}) {
   const { body, headers, _retried, _netRetried, ...rest } = opts;
   const method = (rest.method || 'GET').toUpperCase();
+  const token = getStoredToken();
   let res;
   try {
     res = await fetch(`${BASE}${path}`, {
       credentials: 'include',
       headers: {
         ...(body instanceof FormData ? {} : { 'Content-Type': 'application/json' }),
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...headers,
       },
       ...(body !== undefined ? { body: body instanceof FormData ? body : JSON.stringify(body) } : {}),
@@ -48,6 +67,10 @@ export async function api(path, opts = {}) {
   }
 
   const data = await res.json().catch(() => ({}));
+  if (res.ok) {
+    if (path.startsWith('/api/auth/logout')) setStoredToken('');
+    else if (data.token) setStoredToken(data.token);
+  }
   if (!res.ok) {
     const err = new Error(data.message || `Request failed (${res.status})`);
     err.status = res.status;
